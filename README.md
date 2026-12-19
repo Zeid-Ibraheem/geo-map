@@ -1,98 +1,95 @@
-# geo-map — carte géopolitique en globe ou à plat
+# geo-map
 
-Site web statique : un globe (ou une carte plate, bouton en bas à droite), un panneau en haut à gauche
-pour choisir et superposer les couches, une légende en haut à droite.
+Une carte du monde pour comprendre la géopolitique d'un coup d'œil : armées, nucléaire, énergie, conflits, économie, alliances et frontières à travers l'histoire. En globe ou à plat, avec autant de couches superposées que tu veux.
 
-- **Fonds de carte** : plan détaillé jusqu'aux villages (OpenFreeMap, données OpenStreetMap),
-  satellite Sentinel-2 2024, relief et fonds marins (NASA), lumières nocturnes (NASA).
-- **Pays colorés par…** 24 indicateurs : économie (PIB, dette, inflation…), armée (dépenses,
-  effectifs, armes, têtes nucléaires SIPRI 2026), énergie (rentes pétrolière et gazière…), société.
-- **35 couches** avec icônes : capitales, territoires disputés, régions, zones urbaines, fuseaux,
-  points de passage maritimes, frontières maritimes, ZEE, ports, aéroports civils, bases aériennes
-  militaires, bases spatiales, centrales (nucléaire, charbon, gaz, fioul, hydro, renouvelables),
-  oléoducs, gazoducs, terminaux GNL, gisements, plaques tectoniques, volcans, fleuves,
-  frontières de 1815 à 1994, séismes en direct.
+**👉 [Ouvrir la carte](https://zeid-ibraheem.github.io/geo-map/)**
 
-## Démarrer
+J'en avais marre de jongler entre dix sites (Liveuamap, Global Firepower, OpenInfraMap, ADS-B Exchange…) qui montrent chacun un bout. Ici, tout est au même endroit, et quand une donnée n'est pas ouverte, un clic ouvre le bon site centré au même endroit.
+
+## Ce qu'on peut faire
+
+- **Choisir une vue toute prête** : Conflits, Armée, Énergie, Mers, Économie, Alliances, Histoire, Vue du ciel. Ou tout régler soi-même dans le panneau de gauche.
+- **Superposer plus de 40 couches** : bases militaires et navales, avions militaires en vol, centrales (nucléaire, charbon, gaz, fioul, barrages, renouvelables), raffineries, plateformes en mer, oléoducs, gazoducs, lignes à très haute tension, ports, aéroports, points de passage maritimes, ZEE, violences armées depuis 2020, séismes, volcans…
+- **Colorer les pays** selon 24 indicateurs : PIB, dette, inflation, dépenses militaires, effectifs, têtes nucléaires, rente pétrolière, dépendance énergétique, population, espérance de vie…
+- **Cliquer sur un pays** pour sa fiche : drapeau, alliances, tous ses chiffres avec son rang mondial.
+- **Remonter le temps** : frontières du monde à 43 dates, de 3000 av. J.-C. à 2010, avec une frise et un bouton lecture.
+- **Voir la Terre hier** : image satellite du jour et points chauds (feux, mais aussi frappes et combats), date au choix.
+- **Zoomer jusqu'aux villages**, partout, sur un plan détaillé ou en satellite.
+- **Chercher** un lieu, ou une base, une centrale, un port parmi les couches affichées (touche `/`).
+- **Partager** : l'adresse de la page garde la vue exacte (endroit, couches, indicateur, année).
+
+## Les données
+
+Toutes ouvertes : Natural Earth, OpenStreetMap, NASA, Banque mondiale, FMI, SIPRI, université d'Uppsala (UCDP), WRI, OurAirports, adsb.lol, USGS… Le détail, avec les licences, est dans [docs/SOURCES.md](docs/SOURCES.md).
+
+Les données fixes (frontières, gisements, centrales) sont téléchargées une fois. Les données qui bougent (OpenStreetMap, indicateurs) sont rafraîchies chaque lundi par GitHub, et les couches en direct (avions, séismes) par le navigateur.
+
+## Installer chez soi
+
+Il faut Python 3.11 ou plus, rien d'autre : le script n'utilise que la bibliothèque standard.
 
 ```bash
-python3 scripts/build_data.py          # télécharge et prépare les données (~15 Mo), une fois
-python3 -m http.server 8080 --directory web
-# puis ouvrir http://localhost:8080
+git clone https://github.com/Zeid-Ibraheem/geo-map.git && cd geo-map
+python3 scripts/build_data.py --tolerant     # télécharge et prépare les données (quelques minutes la première fois)
+python3 -m http.server 8080 --directory web  # puis ouvrir http://localhost:8080
 ```
 
-Python 3.11 ou plus, rien à installer : le script n'utilise que la bibliothèque standard.
+`--tolerant` : si une source est en panne, les autres couches sont quand même prêtes.
 
-## Données à télécharger à la main
+### Oléoducs et gazoducs détaillés (facultatif)
 
-Les oléoducs, gazoducs, terminaux GNL et gisements viennent de Global Energy Monitor (licence CC BY 4.0),
-qui impose un formulaire gratuit. Remplir le formulaire « Download data » de chaque base sur
-globalenergymonitor.org, puis déposer les fichiers reçus (.zip ou .geojson) dans `manual-data/` :
+OpenStreetMap donne déjà les grands oléoducs et gazoducs. Pour la base la plus complète, celle de Global Energy Monitor, il faut remplir leur formulaire gratuit, puis déposer les fichiers reçus dans `manual-data/` :
 
-| Base GEM | Nom du fichier attendu | Couches |
+| Base GEM | Le nom du fichier contient | Couches |
 |---|---|---|
-| Global Oil Infrastructure Tracker | contient `GOIT` | oléoducs |
-| Global Gas Infrastructure Tracker | contient `GGIT` | gazoducs, terminaux GNL |
-| Global Oil and Gas Extraction Tracker | contient `GOGET` | gisements |
+| Global Oil Infrastructure Tracker | `GOIT` | oléoducs |
+| Global Gas Infrastructure Tracker | `GGIT` | gazoducs, terminaux GNL |
+| Global Oil and Gas Extraction Tracker | `GOGET` | gisements |
 
 Puis `python3 scripts/build_data.py --only oil_pipelines gas_pipelines lng_terminals oil_gas_fields`.
-Tant que les fichiers manquent, ces couches n'apparaissent pas (le script les signale « en attente »).
 
-## Organisation
+## Comment c'est fait
 
-| Fichier | Rôle |
+| Partie | Rôle |
 |---|---|
-| `web/catalog.json` | **Le seul endroit où l'on décrit les couches** : source, filtre, couleur, fenêtre d'info. Le script et la page le lisent tous les deux. |
-| `static-data/` | Données saisies à la main avec leur source (ogives nucléaires SIPRI 2026). |
-| `scripts/build_data.py` | Télécharge (avec cache dans `.cache/`), filtre, allège et écrit `web/data/`. |
-| `scripts/geomap/` | `fetch` (réseau + cache), `sources` (lecture GeoJSON / CSV / fichiers manuels), `transform` (filtres, géométrie), `indicators` (Banque mondiale, FMI, fichiers). |
-| `web/js/` | `styles` (catalogue → couches MapLibre), `icons` (pictogrammes dessinés), `choropleth` (classes de couleurs), `panel`, `legend`, `main` (assemblage). |
-| `deploy/` | Service systemd pour le serveur Debian + mise à jour hebdomadaire des indicateurs. |
+| `web/catalog.json` | **Le seul endroit qui décrit les couches** : source, filtre, couleur, fenêtre d'info, vues, liens. Le script et la page le lisent tous les deux. |
+| `scripts/build_data.py` | Télécharge (avec cache), filtre, allège et écrit `web/data/`. |
+| `scripts/geomap/` | `fetch` (réseau et cache), `sources` (GeoJSON, CSV, OpenStreetMap, fichiers manuels), `transform` (filtres, géométrie), `indicators` (Banque mondiale, FMI). |
+| `web/js/` | `styles` (catalogue → couches de la carte), `panel`, `legend`, `country` (fiche pays), `search`, `timebar` (frise), `live` (avions), `state` (adresse de la page), `main` (assemblage). |
+| `static-data/` | Données saisies à la main avec leur source : têtes nucléaires, alliances, points de passage. |
+
+La carte utilise [MapLibre GL JS](https://maplibre.org) (libre, globe et plat). Pas de framework, pas d'étape de compilation : la page est servie telle quelle.
 
 ### Ajouter une couche
 
-Ajouter un objet dans `overlays` de `web/catalog.json`, puis :
+Un bloc de plus dans `overlays` de `web/catalog.json`, puis `python3 scripts/build_data.py --only MON_ID`. Exemple, toutes les éoliennes en mer d'OpenStreetMap :
 
-```bash
-python3 scripts/build_data.py --only MON_ID
+```json
+{
+  "id": "offshore_wind", "title": "Éoliennes en mer", "group": "Électricité",
+  "source": { "overpass": "nwr[\"generator:source\"=\"wind\"][\"location\"=\"offshore\"];", "props": ["name", "operator"] },
+  "style": { "type": "circle", "color": "#a0e7e5", "radius": 2 },
+  "popup": { "title": "name", "fields": [{ "label": "Exploitant", "prop": "operator" }] },
+  "attribution": "© contributeurs OpenStreetMap (ODbL)"
+}
 ```
 
-Options de `source` : `url`, `path` (fichier du dépôt) ou `manual` ; `format` (`geojson`, `json-points`, `csv-points`
-avec `lat`/`lon`) ; `filters` (`{"prop", "in": [...]}` ou `{"prop", "regex"}`, `negate` pour inverser) ;
-`props` (propriétés gardées) ; `numeric` ; `precision` (décimales) ; `simplify` (en degrés).
-Styles : `icon` (formes : plane, jet, ship, star, bolt, atom, triangle, drop, flame, diamond, rocket), `circle`, `line`, `fill`.
-Une couche avec `live` au lieu de `source` est lue directement par le navigateur et rafraîchie
-toutes les `refresh_s` secondes quand elle est affichée.
-
-### Mettre à jour
-
-- Indicateurs (une fois par an suffit) : `python3 scripts/build_data.py --only stats --refresh`.
-  Si une source est en panne, l'ancienne valeur est gardée.
-- Données fixes (frontières, gisements…) : les URL sont figées sur une version précise, rien à faire.
-
-## Déploiement sur le serveur Debian
+## Publier une version
 
 ```bash
-sudo cp deploy/geo-map.env.example /etc/geo-map.env    # puis adapter le dossier, l'adresse et le port
-sudo cp deploy/geo-map@.service deploy/geo-map-stats@.service deploy/geo-map-stats@.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now "geo-map@$USER.service" "geo-map-stats@$USER.timer"
+tools/release.sh patch|minor|major
+git push --follow-tags origin main
 ```
 
-Pour y accéder depuis tes appareils, mettre l'adresse Tailscale du serveur dans `GEO_MAP_BIND`.
+L'étiquette déclenche la construction des données et la publication sur GitHub Pages. Après un clone : `scripts/install-hooks.sh` active les verrous anti-fuite ([docs/SECURITY.md](docs/SECURITY.md)).
 
 ## Tests
 
 ```bash
-python3 -m unittest discover tests
+python3 -m unittest discover -s tests
 node --test tests/*.test.mjs
 ```
 
-## Sources et licences des données
+## Licence
 
-OpenFreeMap / OpenStreetMap (ODbL) · Sentinel-2 cloudless 2024, EOX (CC BY-NC-SA 4.0) ·
-Natural Earth (domaine public) · OurAirports (domaine public) · WRI Global Power Plant Database (CC BY 4.0) ·
-Marine Regions (CC BY 4.0) · Smithsonian GVP · Global Energy Monitor (CC BY 4.0) · PB2002, Bird 2003, via fraxen/tectonicplates (ODC-BY) ·
-GeoNuclearData (ODbL) · historical-basemaps, A. Ourednik (GPL-3.0) · NASA GIBS ·
-USGS · Banque mondiale (CC BY 4.0) · FMI · SIPRI Yearbook 2026.
-Les attributions s'affichent en bas à droite de la carte.
+Code sous licence MIT. Chaque jeu de données garde sa propre licence (voir [docs/SOURCES.md](docs/SOURCES.md)).

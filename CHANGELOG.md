@@ -1,0 +1,41 @@
+# Journal des versions
+
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [versionnage sémantique](https://semver.org/lang/fr/).
+
+## [Non publié]
+
+### Ajouté
+- Publication automatique sur GitHub Pages à chaque version, et rafraîchissement des données chaque lundi.
+- Barre du haut : recherche de lieux (Photon) et d'objets affichés (bases, centrales…), 9 vues toutes prêtes (Conflits, Armée, Énergie, Mers, Économie, Alliances, Histoire, Vue du ciel…), menu « Ouvrir dans… » vers 19 autres cartes centrées au même endroit, bouton « Partager ».
+- Fiche pays au clic : drapeau, alliances, tous les indicateurs avec le rang du pays ; un clic sur une ligne colore la carte.
+- Frontières historiques à 43 dates (de 3000 av. J.-C. à 2010) avec une frise, une couleur par État et le nom des empires.
+- Image satellite du jour (NASA) et points chauds détectés par satellite, avec choix de la date.
+- Avions militaires en vol dans le monde et tous les avions autour de la zone affichée (adsb.lol), orientés selon leur cap.
+- Violences armées depuis 2020 (UCDP) : carte de densité vue de loin, événements un par un de près.
+- OpenStreetMap : bases militaires, bases navales, raffineries, plateformes en mer, oléoducs et gazoducs, lignes à très haute tension, centres de données.
+- Alliances : OTAN, Union européenne, BRICS, OTSC, OCS (statuts particuliers indiqués).
+- Panneau : filtre des couches, interrupteurs, nombre de couches actives par thème, détails, opacité et « Voir tout » pour chaque couche.
+- État de la carte dans l'adresse : un lien partagé rouvre exactement la même vue.
+- Socle du dépôt : licence MIT, `tools/release.sh`, verrous anti-fuite (hooks, gitleaks), vérification automatique.
+
+### Modifié
+- Interface refaite : barre du haut, panneau à interrupteurs, fonds en vignettes, légende repliable, version téléphone.
+- Les couches ne se chargent qu'au moment où on les active : ouverture bien plus rapide.
+
+### Retiré
+- Services systemd du dossier `deploy/` : le site est publié par GitHub Pages.
+
+## [0.2.0] - 2026-11-25
+
+### Ajouté
+- Fond détaillé jusqu'aux villages (OpenFreeMap) et satellite Sentinel-2.
+- Icônes dessinées, une couleur par couche, légende en haut à droite.
+- Centrales électriques (WRI), aéroports et bases aériennes (OurAirports), points de passage maritimes, ZEE, volcans, frontières de 1815 à 1994, 24 indicateurs.
+
+### Corrigé
+- Dette publique : passage à l'API v2 du FMI.
+
+## [0.1.0] - 2026-11-21
+
+### Ajouté
+- Première carte : globe ou plat, panneau de couches, 14 couches et 8 indicateurs.
