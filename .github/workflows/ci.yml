@@ -1,0 +1,15 @@
+# Vérifie chaque envoi : tests du script de données (Python) et de la page (JavaScript).
+name: Vérification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s tests -v
+      - run: node --test tests/*.test.mjs

@@ -1,0 +1,63 @@
+# Construit les données et publie le site sur GitHub Pages.
+# - à chaque étiquette vX.Y.Z (créée par tools/release.sh)
+# - chaque lundi, pour rafraîchir les données (sur la dernière version publiée)
+# - à la main depuis l'onglet Actions
+name: Publication
+
+on:
+  push:
+    tags: ["v*"]
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Dernière version publiée (lancement planifié ou manuel)
+        if: github.ref_type != 'tag'
+        run: |
+          tag="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          if [ -n "$tag" ]; then git checkout -q "$tag"; echo "Version : $tag"; else echo "Aucune version publiée : branche main."; fi
+
+      # cache des téléchargements : les données fixes ne sont téléchargées qu'une fois
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: donnees-${{ github.run_id }}
+          restore-keys: donnees-
+
+      - run: python3 -m unittest discover -s tests
+      - run: node --test tests/*.test.mjs
+      - name: Données (une source en panne ne bloque pas la publication)
+        run: python3 scripts/build_data.py --tolerant
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v5

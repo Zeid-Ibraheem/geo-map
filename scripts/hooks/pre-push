@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# avant chaque envoi sur GitHub : verrou sur tout l'historique
+exec "$(git rev-parse --show-toplevel)/tools/check-public.sh" --history

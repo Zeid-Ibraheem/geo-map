@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# avant chaque commit : verrou anti-fuite sur ce qui va être commité
+exec "$(git rev-parse --show-toplevel)/tools/check-public.sh" --staged
