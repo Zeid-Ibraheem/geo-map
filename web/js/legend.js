@@ -1,15 +1,18 @@
-// Légende (en haut à droite) : ce que signifie chaque couleur et chaque icône visible.
+// Légende (à droite) : ce que signifie chaque couleur et chaque icône visible.
 
 import { escapeHtml, formatValue } from "./format.js";
 import { iconDataUrl } from "./icons.js";
 import { legendEntries } from "./styles.js";
+import { yearLabel } from "./timebar.js";
 
 /** Pastille HTML : icône, trait, surface ou rond selon le type de couche. */
 export function swatchHtml({ type, icon, color, dash }) {
   if (type === "icon") return `<img class="swatch-icon" alt="" src="${iconDataUrl(icon, color)}">`;
-  const cls = type === "line" ? (dash ? "swatch-line dashed" : "swatch-line") : type === "fill" ? "swatch-fill" : "swatch-circle";
+  const cls = type === "line" ? (dash ? "swatch-line dashed" : "swatch-line") : type === "fill" || type === "raster" ? "swatch-fill" : "swatch-circle";
   return `<span class="swatch ${cls}" style="--c:${color}"></span>`;
 }
+
+const HEAT_GRADIENT = "linear-gradient(90deg, #5a0b2e, #b5172d, #ff6a00, #ffd23f, #fffbe6)";
 
 function indicatorHtml(indicator, scale, noDataColor) {
   const fmt = (v) => formatValue(v, indicator.format, indicator.unit);
@@ -24,6 +27,15 @@ function indicatorHtml(indicator, scale, noDataColor) {
 }
 
 function overlayHtml(overlay) {
+  if (overlay.style.type === "heatmap") {
+    return `
+      <section>
+        <div class="legend-title">${escapeHtml(overlay.title)}</div>
+        <div class="legend-row"><span class="heat-bar" style="background:${HEAT_GRADIENT}"></span></div>
+        <div class="legend-note">Densité des événements (pondérée par le nombre de morts). De près, chaque point est un événement :</div>
+        ${legendEntries(overlay).map((e) => `<div class="legend-row">${swatchHtml({ ...e, type: "circle" })}${escapeHtml(e.label)}</div>`).join("")}
+      </section>`;
+  }
   const entries = legendEntries(overlay);
   const single = entries.length === 1;
   return `
@@ -33,13 +45,28 @@ function overlayHtml(overlay) {
     </section>`;
 }
 
+function historyHtml(year, palette) {
+  return `
+    <section>
+      <div class="legend-title">Frontières en ${escapeHtml(yearLabel(year))}</div>
+      <div class="legend-row"><span class="palette-bar">${palette.slice(0, 6).map((c) => `<span style="background:${c}"></span>`).join("")}</span>Une couleur par État ou empire</div>
+    </section>`;
+}
+
 /**
- * @param state {indicator, scale, noDataColor, overlays} — overlays = couches visibles, dans l'ordre du catalogue
+ * @param state {indicator, scale, noDataColor, overlays, history, palette, collapsed}
  */
-export function renderLegend(root, state) {
+export function renderLegend(root, state, onToggle) {
   const parts = [];
   if (state.indicator && state.scale) parts.push(indicatorHtml(state.indicator, state.scale, state.noDataColor));
+  if (state.history) parts.push(historyHtml(state.history, state.palette));
   for (const ov of state.overlays) parts.push(overlayHtml(ov));
   root.hidden = parts.length === 0;
-  root.innerHTML = parts.length ? `<div class="legend-head">Légende</div>${parts.join("")}` : "";
+  if (!parts.length) return;
+  root.innerHTML = `
+    <button class="card-head legend-head" aria-expanded="${!state.collapsed}">
+      <span>Légende</span><span class="muted-text">${state.collapsed ? "▸" : "▾"}</span>
+    </button>
+    <div class="legend-body" ${state.collapsed ? "hidden" : ""}>${parts.join("")}</div>`;
+  root.querySelector(".legend-head").addEventListener("click", onToggle);
 }

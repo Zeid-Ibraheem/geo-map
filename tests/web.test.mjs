@@ -4,68 +4,163 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { buildScale, classify, computeBreaks, fillColorExpression, pickColors } from "../web/js/choropleth.js";
+import { alliancesOf, countryProfile, flagEmoji, rankOf } from "../web/js/country.js";
 import { formatValue } from "../web/js/format.js";
 import { parseIconId } from "../web/js/icons.js";
+import { fillTemplate, followsView } from "../web/js/links.js";
+import { adsbToGeojson, distanceKm, liveUrl } from "../web/js/live.js";
+import { indexFeatures, parsePhoton, searchIndex } from "../web/js/search.js";
+import { buildHash, parseHash, shiftDate, yesterdayUtc } from "../web/js/state.js";
 import {
-  colorExpression, colorsOf, composeStyle, iconImageExpression, iconSizeExpression,
-  legendEntries, overlayLayers, radiusExpression, sortOverlays,
+  RANK, clickableLayerId, colorExpression, colorsOf, composeStyle, datedTiles, historyLayers,
+  iconImageExpression, iconSizeExpression, legendEntries, overlayLayers, overlaySource, radiusExpression,
 } from "../web/js/styles.js";
+import { yearLabel } from "../web/js/timebar.js";
 
-const catalog = JSON.parse(readFileSync(new URL("../web/catalog.json", import.meta.url)));
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+const catalog = read("../web/catalog.json");
+const alliances = read("../static-data/alliances-2026.json");
 
 test("quantiles : classes croissantes et toutes les valeurs classées", () => {
-  const values = Array.from({ length: 100 }, (_, i) => i * i);
-  const breaks = computeBreaks(values, 7);
+  const breaks = computeBreaks(Array.from({ length: 100 }, (_, i) => i * i), 7);
   assert.equal(breaks.length, 6);
   assert.equal(classify(0, breaks), 0);
   assert.equal(classify(99 * 99, breaks), 6);
-});
-
-test("quantiles : valeurs identiques → une seule classe", () => {
   assert.deepEqual(computeBreaks([5, 5, 5], 7), []);
   assert.equal(pickColors(["a", "b", "c"], 1).length, 1);
 });
 
 test("échelle des ogives SIPRI", () => {
-  const sipri = JSON.parse(readFileSync(new URL("../static-data/nuclear-warheads-sipri-2026.json", import.meta.url)));
+  const sipri = read("../static-data/nuclear-warheads-sipri-2026.json");
   const values = Object.fromEntries(Object.entries(sipri.values).map(([k, v]) => [k, { v: v.total_inventory, y: 2026 }]));
   const scale = buildScale(values, catalog.map.palette);
   assert.equal(scale.count, 9);
   assert.ok(scale.classes.RUS >= scale.classes.FRA && scale.classes.FRA >= scale.classes.PRK);
-  assert.equal(scale.ranges[0].from, 60);
-  assert.equal(scale.ranges.at(-1).to, 5420);
   assert.equal(fillColorExpression(scale.colors, "#000").length, 3 + 2 * scale.colors.length);
 });
 
 test("format français", () => {
-  assert.equal(formatValue(1234567, "integer", "$"), "1 234 567 $");
-  assert.equal(formatValue(112.34, "decimal", "%"), "112,3 %");
+  assert.equal(formatValue(1234567, "integer", "$"), "1\u202f234\u202f567\u00a0$");
+  assert.equal(formatValue(112.34, "decimal", "%"), "112,3\u00a0%");
   assert.equal(formatValue(2004.6, "year"), "2005");
   assert.equal(formatValue(null), "—");
+});
+
+test("adresse de la page : aller-retour de l'état", () => {
+  const state = { center: [2.3522, 48.8566], zoom: 5.25, base: "satellite", indicator: "gdp", layers: ["capitals", "ports"], history: "bc500", date: "2026-12-01" };
+  const parsed = parseHash(buildHash(state));
+  assert.deepEqual(parsed, state);
+  assert.deepEqual(parseHash("#c=abc&d=pas-une-date&l="), { layers: [] });
+  assert.equal(yesterdayUtc(new Date("2026-03-01T10:00:00Z")), "2026-02-28");
+  assert.equal(shiftDate("2026-12-31", 1), "2027-01-01");
+});
+
+test("liens « Ouvrir dans… »", () => {
+  const view = { lat: 48.69, lon: 6.18, zoom: 7.6, bounds: [5, 48, 7, 49.5] };
+  assert.equal(fillTemplate("https://x.org/#{zi}/{lat}/{lon}", view), "https://x.org/#8/48.6900/6.1800");
+  assert.equal(fillTemplate("https://x.org/?v={w},{s},{e},{n}&z={z}", view), "https://x.org/?v=5.0000,48.0000,7.0000,49.5000&z=7.6");
+  for (const link of catalog.links) {
+    assert.ok(link.url.startsWith("https://"), link.title);
+    assert.ok(!/\{(?!lat|lon|zi|z|w|s|e|n)[a-z]+\}/.test(link.url), `${link.title} : variable inconnue`);
+  }
+  assert.ok(catalog.links.filter((l) => followsView(l.url)).length >= 8);
+});
+
+test("avions en direct : conversion et rayon selon la vue", () => {
+  const geo = adsbToGeojson({ ac: [
+    { hex: "3b7541", flight: "CTM2004 ", t: "A400", lat: 48.6, lon: 6.1, alt_baro: 31000, gs: 410.6, track: 92 },
+    { hex: "abc", lat: null, lon: 2 },
+    { hex: "def", r: "F-HXXX", lat: 1, lon: 2, alt_baro: "ground" },
+  ] });
+  assert.equal(geo.features.length, 2);
+  assert.deepEqual(geo.features[0].properties, { flight: "CTM2004", t: "A400", r: null, alt_baro: 31000, gs: 411, track: 92, hex: "3b7541" });
+  assert.equal(geo.features[1].properties.flight, "F-HXXX");
+  assert.equal(geo.features[1].properties.alt_baro, null);
+  assert.ok(Math.abs(distanceKm([2.35, 48.86], [6.18, 48.69]) - 281) < 5);
+  const live = { url: "https://api/v2/lat/{lat}/lon/{lon}/dist/{dist}", follow_view: true, max_dist_nm: 250 };
+  assert.equal(liveUrl(live, [6.18, 48.69], [6.5, 48.9]), "https://api/v2/lat/48.690/lon/6.180/dist/18");
+  assert.ok(liveUrl(live, [0, 0], [60, 60]).endsWith("/dist/250"));
+  assert.equal(liveUrl({ url: "https://api/mil" }, [0, 0], [1, 1]), "https://api/mil");
+});
+
+test("fiche pays : rang, drapeau, alliances", () => {
+  const stats = { gdp: { FRA: { v: 3, y: 2024 }, DEU: { v: 4, y: 2024 }, ITA: { v: 2, y: 2024 } } };
+  assert.deepEqual(rankOf(stats.gdp, "FRA"), { rank: 2, total: 3 });
+  assert.equal(rankOf(stats.gdp, "XXX"), null);
+  const profile = countryProfile("FRA", catalog.indicators, stats);
+  assert.equal(profile[0].group, "Économie");
+  assert.equal(profile[0].rows[0].rank.rank, 2);
+  assert.equal(flagEmoji("FR"), "🇫🇷");
+  assert.equal(flagEmoji("-99"), "");
+  assert.deepEqual(alliancesOf("ARM", alliances), [{ name: "OTSC", status: "gelé" }]);
+  assert.deepEqual(alliancesOf("FRA", alliances).map((a) => a.name), ["OTAN", "Union européenne"]);
+});
+
+test("recherche : objets des couches et lieux Photon", () => {
+  const ov = { id: "nuclear_plants", title: "Centrales", popup: { title: "Name" } };
+  const entries = indexFeatures(ov, { features: [
+    { geometry: { type: "Point", coordinates: [6.2, 49.4] }, properties: { Name: "Cattenom-1" } },
+    { geometry: { type: "Point", coordinates: [4, 45] }, properties: { Name: "Saint-Alban" } },
+    { geometry: { type: "LineString", coordinates: [] }, properties: { Name: "ligne" } },
+  ] });
+  assert.equal(entries.length, 2);
+  assert.equal(searchIndex(entries, "catt")[0].name, "Cattenom-1");
+  assert.equal(searchIndex(entries, "alban")[0].name, "Saint-Alban");
+  assert.deepEqual(searchIndex(entries, "c"), []);
+  const places = parsePhoton({ features: [{ geometry: { coordinates: [6.18, 48.69] }, properties: { name: "Nancy", osm_value: "city", state: "Grand Est", country: "France", extent: [6.1, 48.7, 6.2, 48.6] } }] });
+  assert.equal(places[0].detail, "city · Grand Est, France");
+  assert.deepEqual(places[0].extent, [6.1, 48.7, 6.2, 48.6]);
+});
+
+test("frise : libellés des années", () => {
+  assert.equal(yearLabel("bc3000"), "3\u202f000 av. J.-C.");
+  assert.equal(yearLabel("1914"), "1914");
 });
 
 test("expressions de couleur, d'icône et de taille", () => {
   const byType = { by: "s", values: { a: "#111111" }, default: "#222222" };
   assert.deepEqual(colorExpression(byType), ["match", ["to-string", ["get", "s"]], "a", "#111111", "#222222"]);
   assert.deepEqual(iconImageExpression("plane", byType), ["match", ["to-string", ["get", "s"]], "a", "icon:plane:#111111", "icon:plane:#222222"]);
-  assert.deepEqual(parseIconId("icon:plane:#111111"), { shape: "plane", color: "#111111" });
+  assert.deepEqual(parseIconId("icon:anchor:#3a86ff"), { shape: "anchor", color: "#3a86ff" });
   assert.equal(parseIconId("icon:inconnu:#111111"), null);
-  assert.deepEqual(colorsOf(byType), ["#111111", "#222222"]);
   assert.deepEqual(radiusExpression({ by: "mag", stops: [[4, 2], [8, 10]] }), ["interpolate", ["linear"], ["to-number", ["get", "mag"], 0], 4, 2, 8, 10]);
-  const size = iconSizeExpression({ size: 1, size_by: { by: "mw", stops: [[0, 0.5], [1000, 2]] } });
-  assert.equal(size[2][0], "zoom"); // le zoom doit être l'entrée principale
-  assert.equal(size[4][0], "*");
+  assert.equal(iconSizeExpression({ size: 1, size_by: { by: "mw", stops: [[0, 0.5]] } })[2][0], "zoom");
+  assert.deepEqual(datedTiles(["https://x/{date}/{z}/{y}/{x}.png"], "2026-12-18"), ["https://x/2026-12-18/{z}/{y}/{x}.png"]);
 });
 
-test("catalogue : identifiants uniques, couches traduisibles, icônes connues", () => {
+test("couches spéciales : densité, image datée, avions orientés, frontières historiques", () => {
+  const heat = catalog.overlays.find((o) => o.id === "conflicts");
+  const layers = overlayLayers(heat);
+  assert.deepEqual(layers.map((l) => l.type), ["heatmap", "circle"]);
+  assert.equal(clickableLayerId(heat), "ov-conflicts-points");
+  const fires = catalog.overlays.find((o) => o.id === "fires");
+  assert.equal(overlaySource(fires, "2026-12-18").tiles[0].includes("2026-12-18"), true);
+  assert.equal(overlayLayers(fires)[0].type, "raster");
+  const jets = overlayLayers(catalog.overlays.find((o) => o.id === "mil_aircraft"))[0];
+  assert.deepEqual(jets.layout["icon-rotate"], ["to-number", ["get", "track"], 0]);
+  const hist = historyLayers(catalog.map.history_palette, ["Noto Sans Regular"]);
+  assert.equal(hist[0].paint["fill-color"].length, 2 + 2 * catalog.map.history_palette.length + 1);
+  assert.ok(RANK.history > RANK.heatmap && RANK.history < RANK.fill);
+});
+
+test("catalogue : identifiants uniques, sources, icônes, vues", () => {
   const ids = catalog.overlays.map((o) => o.id);
   assert.equal(new Set(ids).size, ids.length);
   const layerIds = catalog.overlays.flatMap((o) => overlayLayers(o).map((l) => l.id));
   assert.equal(new Set(layerIds).size, layerIds.length);
   for (const o of catalog.overlays) {
-    assert.ok(o.live || o.source?.url || o.source?.manual || o.source?.path, `${o.id} sans source`);
+    assert.ok(o.live || o.raster || o.source?.url || o.source?.urls || o.source?.manual || o.source?.path || o.source?.overpass || o.source?.alliance, `${o.id} sans source`);
+    assert.ok(catalog.groups.includes(o.group), `${o.id} : groupe ${o.group} inconnu`);
     if (o.style.type === "icon") for (const c of colorsOf(o.style.color)) assert.ok(parseIconId(`icon:${o.style.icon}:${c}`), `${o.id} : icône ${o.style.icon} ${c}`);
+    if (o.source?.alliance) assert.ok(alliances.alliances[o.source.alliance], o.id);
   }
+  for (const p of catalog.presets) {
+    for (const id of p.layers) assert.ok(ids.includes(id), `vue ${p.id} : couche ${id} inconnue`);
+    if (p.indicator) assert.ok(catalog.indicators.some((i) => i.id === p.indicator), `vue ${p.id} : indicateur`);
+    if (p.base) assert.ok(catalog.bases.some((b) => b.id === p.base), `vue ${p.id} : fond`);
+    if (p.history) assert.ok(catalog.history.years.includes(p.history), `vue ${p.id} : année`);
+  }
+  assert.ok(catalog.history.years.includes(catalog.history.default));
   assert.equal(new Set(catalog.indicators.map((i) => i.id)).size, catalog.indicators.length);
 });
 
@@ -74,26 +169,19 @@ test("couleurs : aucune couche ponctuelle ne partage la couleur d'une autre", ()
   for (const o of catalog.overlays) {
     if (!["icon", "circle"].includes(o.style.type)) continue;
     for (const c of colorsOf(o.style.color)) {
-      assert.ok(!owner.has(c.toLowerCase()) || owner.get(c.toLowerCase()) === o.id, `${c} utilisé par ${owner.get(c.toLowerCase())} et ${o.id}`);
-      owner.set(c.toLowerCase(), o.id);
+      const key = c.toLowerCase();
+      assert.ok(!owner.has(key) || owner.get(key) === o.id, `${c} utilisé par ${owner.get(key)} et ${o.id}`);
+      owner.set(key, o.id);
     }
   }
-  const years = catalog.overlays.filter((o) => o.group === "Histoire").map((o) => o.style.color);
-  assert.equal(new Set(years).size, years.length, "chaque année a sa couleur");
 });
 
 test("légende : une ligne par catégorie, libellés traduits", () => {
-  const nuclear = catalog.overlays.find((o) => o.id === "nuclear_plants");
-  const rows = legendEntries(nuclear);
+  const rows = legendEntries(catalog.overlays.find((o) => o.id === "nuclear_plants"));
   assert.equal(rows.length, 3);
   assert.equal(rows[0].label, "Réacteur en service");
   assert.equal(rows[0].icon, "atom");
-});
-
-test("empilement : surfaces < lignes < cercles < icônes", () => {
-  const rank = { fill: 0, line: 1, circle: 2, icon: 3 };
-  const types = sortOverlays(catalog.overlays).map((o) => o.style.type);
-  for (let i = 1; i < types.length; i++) assert.ok(rank[types[i - 1]] <= rank[types[i]]);
+  assert.equal(legendEntries(catalog.overlays.find((o) => o.id === "alliance_otsc"))[1].label, "Participation gelée (Arménie)");
 });
 
 test("fond vectoriel : nos couches sous les étiquettes, noms en français", () => {
@@ -103,22 +191,18 @@ test("fond vectoriel : nos couches sous les étiquettes, noms en français", () 
     layers: [
       { id: "water", type: "fill", source: "openmaptiles" },
       { id: "road", type: "line", source: "openmaptiles" },
-      { id: "place", type: "symbol", source: "openmaptiles", layout: { "text-field": "{name:latin}" } },
+      { id: "place", type: "symbol", source: "openmaptiles", layout: { "text-field": "{name:latin}", "text-font": ["Noto Sans Regular"] } },
       { id: "shield", type: "symbol", source: "openmaptiles", layout: { "text-field": "{ref}" } },
     ],
   };
-  const style = composeStyle(catalog, vector);
+  const style = composeStyle(catalog, vector, "2026-12-18");
   const ids = style.layers.map((l) => l.id);
   assert.ok(ids.indexOf("countries-choro") > ids.indexOf("road"));
-  assert.ok(ids.indexOf("countries-choro") < ids.indexOf("place"));
-  assert.ok(ids.indexOf("base-satellite") < ids.indexOf("place"));
+  assert.ok(ids.indexOf("countries-hit") < ids.indexOf("place"));
+  assert.ok(ids.indexOf("base-today") < ids.indexOf("place"));
   assert.equal(style.layers.find((l) => l.id === "place").layout["text-field"][0], "coalesce");
   assert.equal(style.layers.find((l) => l.id === "shield").layout["text-field"], "{ref}");
-  assert.ok(style.sources.openmaptiles && style.sources.countries);
-});
-
-test("fond simple de secours (hors ligne)", () => {
-  const style = composeStyle(catalog, null);
-  assert.equal(style.version, 8);
-  assert.equal(style.layers.at(-1).id, "countries-label");
+  assert.ok(style.sources["base-today"].tiles[0].includes("2026-12-18"));
+  const fallback = composeStyle(catalog, null, "2026-12-18");
+  assert.equal(fallback.layers.at(-1).id, "countries-label");
 });

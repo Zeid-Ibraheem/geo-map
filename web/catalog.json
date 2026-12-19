@@ -27,6 +27,19 @@
       "#d9584a",
       "#f08a3a",
       "#f9c74f"
+    ],
+    "alliances_file": "static-data/alliances-2026.json",
+    "history_palette": [
+      "#e9c46a",
+      "#e76f51",
+      "#2a9d8f",
+      "#9b5de5",
+      "#f15bb5",
+      "#00bbf9",
+      "#90be6d",
+      "#f8961e",
+      "#577590",
+      "#ff6b6b"
     ]
   },
   "countries": {
@@ -40,13 +53,22 @@
       "NAME"
     ],
     "precision": 3,
-    "attribution": "Natural Earth"
+    "attribution": "Natural Earth",
+    "iso2_props": [
+      "ISO_A2_EH",
+      "ISO_A2"
+    ]
   },
   "bases": [
     {
       "id": "plan",
       "title": "Plan détaillé (jusqu'aux villages)",
-      "default": true
+      "default": true,
+      "preview": [
+        "#15171c",
+        "#2a2e37",
+        "#4a4f5c"
+      ]
     },
     {
       "id": "satellite",
@@ -55,7 +77,27 @@
         "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"
       ],
       "maxzoom": 14,
-      "attribution": "<a href=\"https://s2maps.eu\">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)"
+      "attribution": "<a href=\"https://s2maps.eu\">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)",
+      "preview": [
+        "#2f4f2f",
+        "#7a6a4f",
+        "#1f3b57"
+      ]
+    },
+    {
+      "id": "today",
+      "title": "Image satellite du jour (NASA)",
+      "dated": true,
+      "tiles": [
+        "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg"
+      ],
+      "maxzoom": 9,
+      "attribution": "NASA GIBS – VIIRS NOAA-20",
+      "preview": [
+        "#1d3b5a",
+        "#cfd8dc",
+        "#5a7a3a"
+      ]
     },
     {
       "id": "relief",
@@ -64,7 +106,12 @@
         "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default//GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"
       ],
       "maxzoom": 8,
-      "attribution": "NASA GIBS"
+      "attribution": "NASA GIBS",
+      "preview": [
+        "#1b3a5b",
+        "#7d6b4e",
+        "#d9c9a3"
+      ]
     },
     {
       "id": "night",
@@ -73,7 +120,12 @@
         "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png"
       ],
       "maxzoom": 8,
-      "attribution": "NASA GIBS – Black Marble"
+      "attribution": "NASA GIBS – Black Marble",
+      "preview": [
+        "#05060a",
+        "#05060a",
+        "#ffd166"
+      ]
     }
   ],
   "indicators": [
@@ -362,7 +414,8 @@
         ]
       },
       "attribution": "Natural Earth",
-      "visible": true
+      "visible": true,
+      "description": "Capitales des États (Natural Earth)."
     },
     {
       "id": "disputed",
@@ -396,7 +449,8 @@
           }
         ]
       },
-      "attribution": "Natural Earth"
+      "attribution": "Natural Earth",
+      "description": "Zones revendiquées par plusieurs pays ou non reconnues."
     },
     {
       "id": "regions",
@@ -476,6 +530,386 @@
       "attribution": "Natural Earth"
     },
     {
+      "id": "alliance_otan",
+      "title": "OTAN",
+      "group": "Alliances",
+      "source": {
+        "alliance": "otan",
+        "path": "static-data/alliances-2026.json"
+      },
+      "style": {
+        "type": "fill",
+        "color": "#3a86ff",
+        "opacity": 0.38,
+        "outline": "#3a86ff",
+        "outline_width": 1.2
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Statut",
+            "prop": "statut"
+          }
+        ]
+      },
+      "attribution": "Liste vérifiée le 19/12/2026"
+    },
+    {
+      "id": "alliance_ue",
+      "title": "Union européenne",
+      "group": "Alliances",
+      "source": {
+        "alliance": "ue",
+        "path": "static-data/alliances-2026.json"
+      },
+      "style": {
+        "type": "fill",
+        "color": "#ffd60a",
+        "opacity": 0.38,
+        "outline": "#ffd60a",
+        "outline_width": 1.2
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Statut",
+            "prop": "statut"
+          }
+        ]
+      },
+      "attribution": "Liste vérifiée le 19/12/2026"
+    },
+    {
+      "id": "alliance_brics",
+      "title": "BRICS",
+      "group": "Alliances",
+      "source": {
+        "alliance": "brics",
+        "path": "static-data/alliances-2026.json"
+      },
+      "style": {
+        "type": "fill",
+        "color": {
+          "by": "statut",
+          "values": {
+            "membre": "#e63946",
+            "non confirmé": "#8d99ae"
+          },
+          "default": "#e63946"
+        },
+        "opacity": 0.38,
+        "outline": "#e63946",
+        "outline_width": 1.2
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Statut",
+            "prop": "statut"
+          }
+        ]
+      },
+      "attribution": "Liste vérifiée le 19/12/2026",
+      "legend": {
+        "membre": "Membre",
+        "non confirmé": "Membre non confirmé (Arabie saoudite)"
+      }
+    },
+    {
+      "id": "alliance_otsc",
+      "title": "OTSC (Russie et alliés)",
+      "group": "Alliances",
+      "source": {
+        "alliance": "otsc",
+        "path": "static-data/alliances-2026.json"
+      },
+      "style": {
+        "type": "fill",
+        "color": {
+          "by": "statut",
+          "values": {
+            "membre": "#9d0208",
+            "gelé": "#8d99ae"
+          },
+          "default": "#9d0208"
+        },
+        "opacity": 0.38,
+        "outline": "#9d0208",
+        "outline_width": 1.2
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Statut",
+            "prop": "statut"
+          }
+        ]
+      },
+      "attribution": "Liste vérifiée le 19/12/2026",
+      "legend": {
+        "membre": "Membre",
+        "gelé": "Participation gelée (Arménie)"
+      }
+    },
+    {
+      "id": "alliance_ocs",
+      "title": "OCS (Shanghai)",
+      "group": "Alliances",
+      "source": {
+        "alliance": "ocs",
+        "path": "static-data/alliances-2026.json"
+      },
+      "style": {
+        "type": "fill",
+        "color": "#2a9d8f",
+        "opacity": 0.38,
+        "outline": "#2a9d8f",
+        "outline_width": 1.2
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Statut",
+            "prop": "statut"
+          }
+        ]
+      },
+      "attribution": "Liste vérifiée le 19/12/2026"
+    },
+    {
+      "id": "conflicts",
+      "title": "Violences armées depuis 2020 (UCDP)",
+      "group": "Conflits",
+      "description": "Chaque événement de violence armée ayant fait au moins un mort, géolocalisé par l'université d'Uppsala. Données annuelles (1989–2025) + événements récents de 2026.",
+      "source": {
+        "urls": [
+          "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+          "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_01_26_09.csv"
+        ],
+        "zip_member": "*.csv",
+        "format": "csv-points",
+        "lat": "latitude",
+        "lon": "longitude",
+        "numeric": [
+          "year",
+          "best",
+          "type_of_violence"
+        ],
+        "filters": [
+          {
+            "prop": "year",
+            "regex": "^(202[0-9])$"
+          }
+        ],
+        "props": [
+          "year",
+          "best",
+          "type_of_violence",
+          "conflict_name",
+          "country"
+        ],
+        "precision": 3
+      },
+      "style": {
+        "type": "heatmap",
+        "weight_by": "best",
+        "color": {
+          "by": "type_of_violence",
+          "values": {
+            "1": "#ff4d4d",
+            "2": "#ffb703",
+            "3": "#c77dff"
+          },
+          "default": "#ff4d4d"
+        }
+      },
+      "legend": {
+        "1": "Entre États ou État contre rebelles",
+        "2": "Entre groupes armés",
+        "3": "Contre des civils"
+      },
+      "popup": {
+        "title": "conflict_name",
+        "fields": [
+          {
+            "label": "Pays",
+            "prop": "country"
+          },
+          {
+            "label": "Année",
+            "prop": "year",
+            "format": "year"
+          },
+          {
+            "label": "Morts (estimation)",
+            "prop": "best",
+            "format": "integer"
+          },
+          {
+            "label": "Type",
+            "prop": "type_of_violence",
+            "values": {
+              "1": "Entre États ou État contre rebelles",
+              "2": "Entre groupes armés",
+              "3": "Contre des civils"
+            }
+          }
+        ]
+      },
+      "attribution": "UCDP GED 26.1 (Uppsala, CC BY 4.0)"
+    },
+    {
+      "id": "airbases",
+      "title": "Bases aériennes militaires",
+      "group": "Armée",
+      "source": {
+        "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/e850302d9e66c2209edaa94a3b36bf8baf4312a1/airports.csv",
+        "format": "csv-points",
+        "lat": "latitude_deg",
+        "lon": "longitude_deg",
+        "filters": [
+          {
+            "prop": "type",
+            "in": [
+              "large_airport",
+              "medium_airport",
+              "small_airport"
+            ]
+          },
+          {
+            "prop": "name",
+            "regex": "Air Base|Air Force|AFB\\b|Airbase|Naval Air|Base A[ée]rea|Army Air|Military|Air Station|\\bRAF |Base a[ée]rienne|Luftwaffe|Fliegerhorst|Aviation Base|Air Field|Airfield.*\\(mil|Joint Base|Space (Force )?Base|Reserve Base|National Guard Base|Marines? Base|Naval (Station|Base)"
+          }
+        ],
+        "props": [
+          "name",
+          "municipality",
+          "iso_country",
+          "type"
+        ]
+      },
+      "style": {
+        "type": "icon",
+        "icon": "jet",
+        "color": "#ff006e"
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Ville",
+            "prop": "municipality"
+          },
+          {
+            "label": "Pays",
+            "prop": "iso_country"
+          }
+        ]
+      },
+      "attribution": "OurAirports (domaine public)",
+      "note": "Repérées par leur nom (Air Base, AFB, Base Aérea…) : certaines bases manquent",
+      "description": "Bases repérées par leur nom dans OurAirports (Air Base, AFB, Base Aérea…) : certaines manquent."
+    },
+    {
+      "id": "spaceports",
+      "title": "Bases de lancement spatial",
+      "group": "Armée",
+      "source": {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_airports.geojson",
+        "filters": [
+          {
+            "prop": "type",
+            "in": [
+              "spaceport"
+            ]
+          }
+        ],
+        "props": [
+          "name"
+        ]
+      },
+      "style": {
+        "type": "icon",
+        "icon": "rocket",
+        "color": "#c77dff",
+        "size": 1.1
+      },
+      "popup": {
+        "title": "name",
+        "fields": []
+      },
+      "attribution": "Natural Earth"
+    },
+    {
+      "id": "military_bases",
+      "title": "Bases militaires",
+      "group": "Armée",
+      "description": "Bases cartographiées dans OpenStreetMap ; la couverture varie selon les pays.",
+      "source": {
+        "overpass": "nwr[\"military\"=\"base\"];",
+        "geometry": "point",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "osm"
+        ]
+      },
+      "style": {
+        "type": "icon",
+        "icon": "shield",
+        "color": "#e5383b",
+        "size": 0.9
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "naval_bases",
+      "title": "Bases navales",
+      "group": "Armée",
+      "description": "Ports militaires cartographiés dans OpenStreetMap.",
+      "source": {
+        "overpass": "nwr[\"military\"=\"naval_base\"];",
+        "geometry": "point",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "osm"
+        ]
+      },
+      "style": {
+        "type": "icon",
+        "icon": "anchor",
+        "color": "#3a86ff",
+        "size": 1.0
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
       "id": "chokepoints",
       "title": "Points de passage stratégiques",
       "group": "Mers et océans",
@@ -503,7 +937,8 @@
       },
       "attribution": "EIA (liste)",
       "note": "Les 8 passages pétroliers de l'EIA + Gibraltar et Taïwan",
-      "visible": true
+      "visible": true,
+      "description": "Les 8 passages pétroliers de l'EIA, plus Gibraltar et Taïwan."
     },
     {
       "id": "maritime",
@@ -568,180 +1003,239 @@
       "attribution": "Natural Earth"
     },
     {
-      "id": "airports",
-      "title": "Aéroports civils",
-      "group": "Transports",
+      "id": "oil_pipelines",
+      "title": "Oléoducs (GEM, fichier manuel)",
+      "group": "Pétrole et gaz",
       "source": {
-        "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/e850302d9e66c2209edaa94a3b36bf8baf4312a1/airports.csv",
-        "format": "csv-points",
-        "lat": "latitude_deg",
-        "lon": "longitude_deg",
-        "filters": [
-          {
-            "prop": "type",
-            "in": [
-              "large_airport",
-              "medium_airport"
-            ]
-          },
-          {
-            "prop": "name",
-            "regex": "Air Base|Air Force|AFB\\b|Airbase|Naval Air|Base A[ée]rea|Army Air|Military|Air Station|\\bRAF |Base a[ée]rienne|Luftwaffe|Fliegerhorst|Aviation Base|Air Field|Airfield.*\\(mil|Joint Base|Space (Force )?Base|Reserve Base|National Guard Base|Marines? Base|Naval (Station|Base)",
-            "negate": true
-          }
-        ],
-        "props": [
-          "name",
-          "type",
-          "municipality",
-          "iso_country",
-          "iata_code"
-        ]
-      },
-      "style": {
-        "type": "icon",
-        "icon": "plane",
-        "color": {
-          "by": "type",
-          "values": {
-            "large_airport": "#8ecae6",
-            "medium_airport": "#5c7f99"
-          },
-          "default": "#5c7f99"
+        "manual": {
+          "file": "*GOIT*",
+          "member": "*.geojson",
+          "how": "Global Oil Infrastructure Tracker, formulaire « Download data » sur globalenergymonitor.org"
         },
-        "size": 0.85
-      },
-      "legend": {
-        "large_airport": "Grand aéroport",
-        "medium_airport": "Aéroport moyen"
-      },
-      "popup": {
-        "title": "name",
-        "fields": [
-          {
-            "label": "Type",
-            "prop": "type",
-            "values": {
-              "large_airport": "Grand aéroport",
-              "medium_airport": "Aéroport moyen"
-            }
-          },
-          {
-            "label": "Ville",
-            "prop": "municipality"
-          },
-          {
-            "label": "Pays",
-            "prop": "iso_country"
-          },
-          {
-            "label": "Code IATA",
-            "prop": "iata_code"
-          }
-        ]
-      },
-      "attribution": "OurAirports (domaine public)"
-    },
-    {
-      "id": "railroads",
-      "title": "Voies ferrées",
-      "group": "Transports",
-      "source": {
-        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_railroads.geojson",
-        "props": [
-          "electric"
-        ],
         "precision": 3,
-        "simplify": 0.01
+        "simplify": 0.005
       },
       "style": {
         "type": "line",
-        "color": "#cdb4db",
-        "width": 0.8
+        "color": "#d62828",
+        "width": 1.6
       },
-      "popup": null,
-      "attribution": "Natural Earth"
+      "popup": "auto",
+      "attribution": "Global Energy Monitor (CC BY 4.0)"
     },
     {
-      "id": "airbases",
-      "title": "Bases aériennes militaires",
-      "group": "Armée",
+      "id": "gas_pipelines",
+      "title": "Gazoducs (GEM, fichier manuel)",
+      "group": "Pétrole et gaz",
       "source": {
-        "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/e850302d9e66c2209edaa94a3b36bf8baf4312a1/airports.csv",
-        "format": "csv-points",
-        "lat": "latitude_deg",
-        "lon": "longitude_deg",
-        "filters": [
-          {
-            "prop": "type",
-            "in": [
-              "large_airport",
-              "medium_airport",
-              "small_airport"
-            ]
-          },
-          {
-            "prop": "name",
-            "regex": "Air Base|Air Force|AFB\\b|Airbase|Naval Air|Base A[ée]rea|Army Air|Military|Air Station|\\bRAF |Base a[ée]rienne|Luftwaffe|Fliegerhorst|Aviation Base|Air Field|Airfield.*\\(mil|Joint Base|Space (Force )?Base|Reserve Base|National Guard Base|Marines? Base|Naval (Station|Base)"
-          }
-        ],
+        "manual": {
+          "file": "*GGIT*",
+          "member": "*pipeline*.geojson",
+          "how": "Global Gas Infrastructure Tracker, formulaire « Download data » sur globalenergymonitor.org"
+        },
+        "precision": 3,
+        "simplify": 0.005
+      },
+      "style": {
+        "type": "line",
+        "color": "#ff9f1c",
+        "width": 1.4
+      },
+      "popup": "auto",
+      "attribution": "Global Energy Monitor (CC BY 4.0)"
+    },
+    {
+      "id": "lng_terminals",
+      "title": "Terminaux de gaz liquéfié (GNL) (GEM)",
+      "group": "Pétrole et gaz",
+      "source": {
+        "manual": {
+          "file": "*GGIT*",
+          "member": "*terminal*.geojson",
+          "how": "Global Gas Infrastructure Tracker, formulaire « Download data » sur globalenergymonitor.org"
+        }
+      },
+      "style": {
+        "type": "icon",
+        "icon": "flame",
+        "color": "#f72585"
+      },
+      "popup": "auto",
+      "attribution": "Global Energy Monitor (CC BY 4.0)"
+    },
+    {
+      "id": "oil_gas_fields",
+      "title": "Gisements de pétrole et de gaz (GEM)",
+      "group": "Pétrole et gaz",
+      "source": {
+        "manual": {
+          "file": "*GOGET*",
+          "member": "*.geojson",
+          "how": "Global Oil and Gas Extraction Tracker, formulaire « Download data » sur globalenergymonitor.org"
+        }
+      },
+      "style": {
+        "type": "icon",
+        "icon": "drop",
+        "color": "#9d4edd"
+      },
+      "popup": "auto",
+      "attribution": "Global Energy Monitor (CC BY 4.0)"
+    },
+    {
+      "id": "refineries",
+      "title": "Raffineries",
+      "group": "Pétrole et gaz",
+      "description": "Raffineries cartographiées dans OpenStreetMap.",
+      "source": {
+        "overpass": "nwr[\"industrial\"=\"refinery\"]; nwr[\"man_made\"=\"works\"][\"product\"~\"oil|petroleum|fuel\",i];",
+        "geometry": "point",
+        "max_age_days": 30,
         "props": [
           "name",
-          "municipality",
-          "iso_country",
-          "type"
+          "operator",
+          "product",
+          "osm"
         ]
       },
       "style": {
         "type": "icon",
-        "icon": "jet",
-        "color": "#ff006e"
+        "icon": "factory",
+        "color": "#f4a261",
+        "size": 1.0
       },
       "popup": {
         "title": "name",
         "fields": [
           {
-            "label": "Ville",
-            "prop": "municipality"
+            "label": "Exploitant",
+            "prop": "operator"
           },
           {
-            "label": "Pays",
-            "prop": "iso_country"
+            "label": "Produit",
+            "prop": "product"
           }
         ]
       },
-      "attribution": "OurAirports (domaine public)",
-      "note": "Repérées par leur nom (Air Base, AFB, Base Aérea…) : certaines bases manquent"
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
     },
     {
-      "id": "spaceports",
-      "title": "Bases de lancement spatial",
-      "group": "Armée",
+      "id": "platforms",
+      "title": "Plateformes en mer",
+      "group": "Pétrole et gaz",
+      "description": "Plateformes pétrolières et gazières en mer (OpenStreetMap).",
       "source": {
-        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_airports.geojson",
-        "filters": [
-          {
-            "prop": "type",
-            "in": [
-              "spaceport"
-            ]
-          }
-        ],
+        "overpass": "nwr[\"man_made\"=\"offshore_platform\"];",
+        "geometry": "point",
+        "max_age_days": 30,
         "props": [
-          "name"
+          "name",
+          "operator",
+          "osm"
         ]
       },
       "style": {
         "type": "icon",
-        "icon": "rocket",
-        "color": "#c77dff",
-        "size": 1.1
+        "icon": "rig",
+        "color": "#2ec4b6",
+        "size": 0.8
       },
       "popup": {
         "title": "name",
-        "fields": []
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          }
+        ]
       },
-      "attribution": "Natural Earth"
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "oil_pipelines_osm",
+      "title": "Oléoducs (OpenStreetMap)",
+      "group": "Pétrole et gaz",
+      "description": "Grands oléoducs de transport cartographiés dans OpenStreetMap.",
+      "source": {
+        "overpass": "way[\"man_made\"=\"pipeline\"][\"usage\"=\"transmission\"][\"substance\"~\"^(oil|crude_oil|petroleum|fuel)$\"];",
+        "geometry": "line",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "substance",
+          "voltage",
+          "osm"
+        ],
+        "precision": 3,
+        "simplify": 0.003
+      },
+      "style": {
+        "type": "line",
+        "color": "#ae2012",
+        "width": 1.3
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          },
+          {
+            "label": "Produit",
+            "prop": "substance"
+          },
+          {
+            "label": "Tension (V)",
+            "prop": "voltage"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "gas_pipelines_osm",
+      "title": "Gazoducs (OpenStreetMap)",
+      "group": "Pétrole et gaz",
+      "description": "Grands gazoducs de transport cartographiés dans OpenStreetMap.",
+      "source": {
+        "overpass": "way[\"man_made\"=\"pipeline\"][\"usage\"=\"transmission\"][\"substance\"~\"^(gas|natural_gas|lng)$\"];",
+        "geometry": "line",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "substance",
+          "voltage",
+          "osm"
+        ],
+        "precision": 3,
+        "simplify": 0.003
+      },
+      "style": {
+        "type": "line",
+        "color": "#ee9b00",
+        "width": 1.2
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          },
+          {
+            "label": "Produit",
+            "prop": "substance"
+          },
+          {
+            "label": "Tension (V)",
+            "prop": "voltage"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
     },
     {
       "id": "nuclear_plants",
@@ -817,7 +1311,8 @@
         ]
       },
       "attribution": "GeoNuclearData (ODbL)",
-      "note": "Un point par réacteur ; données mises à jour en 2024"
+      "note": "Un point par réacteur ; données mises à jour en 2024",
+      "description": "Un point par réacteur, mis à jour en 2024."
     },
     {
       "id": "power_coal",
@@ -1319,87 +1814,178 @@
         "Biomass": "Biomasse"
       },
       "attribution": "WRI Global Power Plant Database (CC BY 4.0)",
-      "note": "Base mondiale du WRI, dernière mise à jour 2021"
+      "note": "Base mondiale du WRI, dernière mise à jour 2021",
+      "description": "Base mondiale du WRI (2021)."
     },
     {
-      "id": "oil_pipelines",
-      "title": "Oléoducs (pétrole)",
-      "group": "Pétrole et gaz",
+      "id": "power_lines",
+      "title": "Lignes à très haute tension (≥ 380 kV)",
+      "group": "Électricité",
+      "description": "Réseau électrique principal (OpenStreetMap).",
       "source": {
-        "manual": {
-          "file": "*GOIT*",
-          "member": "*.geojson",
-          "how": "Global Oil Infrastructure Tracker, formulaire « Download data » sur globalenergymonitor.org"
-        },
+        "overpass": "way[\"power\"=\"line\"][\"voltage\"~\"^(3[89]|[4-9][0-9]|1[0-2][0-9][0-9])[0-9]{4}(;|$)\"];",
+        "geometry": "line",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "substance",
+          "voltage",
+          "osm"
+        ],
         "precision": 3,
-        "simplify": 0.005
+        "simplify": 0.003
       },
       "style": {
         "type": "line",
-        "color": "#d62828",
-        "width": 1.6
+        "color": "#f15bb5",
+        "width": 0.8
       },
-      "popup": "auto",
-      "attribution": "Global Energy Monitor (CC BY 4.0)"
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          },
+          {
+            "label": "Produit",
+            "prop": "substance"
+          },
+          {
+            "label": "Tension (V)",
+            "prop": "voltage"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
     },
     {
-      "id": "gas_pipelines",
-      "title": "Gazoducs",
-      "group": "Pétrole et gaz",
+      "id": "datacenters",
+      "title": "Centres de données",
+      "group": "Internet",
+      "description": "Centres de données cartographiés dans OpenStreetMap.",
       "source": {
-        "manual": {
-          "file": "*GGIT*",
-          "member": "*pipeline*.geojson",
-          "how": "Global Gas Infrastructure Tracker, formulaire « Download data » sur globalenergymonitor.org"
+        "overpass": "nwr[\"telecom\"=\"data_center\"];",
+        "geometry": "point",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "osm"
+        ]
+      },
+      "style": {
+        "type": "icon",
+        "icon": "server",
+        "color": "#80ffdb",
+        "size": 0.8
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "airports",
+      "title": "Aéroports civils",
+      "group": "Transports",
+      "source": {
+        "url": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/e850302d9e66c2209edaa94a3b36bf8baf4312a1/airports.csv",
+        "format": "csv-points",
+        "lat": "latitude_deg",
+        "lon": "longitude_deg",
+        "filters": [
+          {
+            "prop": "type",
+            "in": [
+              "large_airport",
+              "medium_airport"
+            ]
+          },
+          {
+            "prop": "name",
+            "regex": "Air Base|Air Force|AFB\\b|Airbase|Naval Air|Base A[ée]rea|Army Air|Military|Air Station|\\bRAF |Base a[ée]rienne|Luftwaffe|Fliegerhorst|Aviation Base|Air Field|Airfield.*\\(mil|Joint Base|Space (Force )?Base|Reserve Base|National Guard Base|Marines? Base|Naval (Station|Base)",
+            "negate": true
+          }
+        ],
+        "props": [
+          "name",
+          "type",
+          "municipality",
+          "iso_country",
+          "iata_code"
+        ]
+      },
+      "style": {
+        "type": "icon",
+        "icon": "plane",
+        "color": {
+          "by": "type",
+          "values": {
+            "large_airport": "#8ecae6",
+            "medium_airport": "#5c7f99"
+          },
+          "default": "#5c7f99"
         },
+        "size": 0.85
+      },
+      "legend": {
+        "large_airport": "Grand aéroport",
+        "medium_airport": "Aéroport moyen"
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Type",
+            "prop": "type",
+            "values": {
+              "large_airport": "Grand aéroport",
+              "medium_airport": "Aéroport moyen"
+            }
+          },
+          {
+            "label": "Ville",
+            "prop": "municipality"
+          },
+          {
+            "label": "Pays",
+            "prop": "iso_country"
+          },
+          {
+            "label": "Code IATA",
+            "prop": "iata_code"
+          }
+        ]
+      },
+      "attribution": "OurAirports (domaine public)"
+    },
+    {
+      "id": "railroads",
+      "title": "Voies ferrées",
+      "group": "Transports",
+      "source": {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_railroads.geojson",
+        "props": [
+          "electric"
+        ],
         "precision": 3,
-        "simplify": 0.005
+        "simplify": 0.01
       },
       "style": {
         "type": "line",
-        "color": "#ff9f1c",
-        "width": 1.4
+        "color": "#cdb4db",
+        "width": 0.8
       },
-      "popup": "auto",
-      "attribution": "Global Energy Monitor (CC BY 4.0)"
-    },
-    {
-      "id": "lng_terminals",
-      "title": "Terminaux de gaz liquéfié (GNL)",
-      "group": "Pétrole et gaz",
-      "source": {
-        "manual": {
-          "file": "*GGIT*",
-          "member": "*terminal*.geojson",
-          "how": "Global Gas Infrastructure Tracker, formulaire « Download data » sur globalenergymonitor.org"
-        }
-      },
-      "style": {
-        "type": "icon",
-        "icon": "flame",
-        "color": "#f72585"
-      },
-      "popup": "auto",
-      "attribution": "Global Energy Monitor (CC BY 4.0)"
-    },
-    {
-      "id": "oil_gas_fields",
-      "title": "Gisements de pétrole et de gaz",
-      "group": "Pétrole et gaz",
-      "source": {
-        "manual": {
-          "file": "*GOGET*",
-          "member": "*.geojson",
-          "how": "Global Oil and Gas Extraction Tracker, formulaire « Download data » sur globalenergymonitor.org"
-        }
-      },
-      "style": {
-        "type": "icon",
-        "icon": "drop",
-        "color": "#9d4edd"
-      },
-      "popup": "auto",
-      "attribution": "Global Energy Monitor (CC BY 4.0)"
+      "popup": null,
+      "attribution": "Natural Earth"
     },
     {
       "id": "plates",
@@ -1462,254 +2048,6 @@
       "attribution": "Natural Earth"
     },
     {
-      "id": "borders_1815",
-      "title": "Frontières en 1815",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1815.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#e9c46a",
-        "opacity": 0.15,
-        "outline": "#e9c46a",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1880",
-      "title": "Frontières en 1880",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1880.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#f4a261",
-        "opacity": 0.15,
-        "outline": "#f4a261",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1914",
-      "title": "Frontières en 1914",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1914.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#e76f51",
-        "opacity": 0.15,
-        "outline": "#e76f51",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1920",
-      "title": "Frontières en 1920",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1920.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#2a9d8f",
-        "opacity": 0.15,
-        "outline": "#2a9d8f",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1938",
-      "title": "Frontières en 1938",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1938.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#9b5de5",
-        "opacity": 0.15,
-        "outline": "#9b5de5",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1945",
-      "title": "Frontières en 1945",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1945.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#f15bb5",
-        "opacity": 0.15,
-        "outline": "#f15bb5",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1960",
-      "title": "Frontières en 1960",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1960.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#00bbf9",
-        "opacity": 0.15,
-        "outline": "#00bbf9",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
-      "id": "borders_1994",
-      "title": "Frontières en 1994",
-      "group": "Histoire",
-      "source": {
-        "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_1994.geojson",
-        "props": [
-          "NAME",
-          "SUBJECTO"
-        ],
-        "precision": 3,
-        "simplify": 0.01
-      },
-      "style": {
-        "type": "fill",
-        "color": "#00f5d4",
-        "opacity": 0.15,
-        "outline": "#00f5d4",
-        "outline_width": 1.4
-      },
-      "popup": {
-        "title": "NAME",
-        "fields": [
-          {
-            "label": "Dépend de",
-            "prop": "SUBJECTO"
-          }
-        ]
-      },
-      "attribution": "historical-basemaps (A. Ourednik)"
-    },
-    {
       "id": "earthquakes",
       "title": "Séismes M4.5+ (7 derniers jours)",
       "group": "En direct",
@@ -1754,7 +2092,378 @@
           }
         ]
       },
-      "attribution": "USGS"
+      "attribution": "USGS",
+      "description": "Séismes de magnitude 4,5 ou plus des 7 derniers jours (USGS)."
+    },
+    {
+      "id": "fires",
+      "title": "Incendies et points chauds (satellite)",
+      "group": "En direct",
+      "dated": true,
+      "description": "Points chauds détectés par le satellite NOAA-20 à la date choisie : feux, mais aussi frappes et combats.",
+      "raster": {
+        "tiles": [
+          "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_Thermal_Anomalies_375m_All/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png"
+        ],
+        "maxzoom": 9
+      },
+      "style": {
+        "type": "raster",
+        "color": "#ff7b00"
+      },
+      "popup": null,
+      "attribution": "NASA GIBS – VIIRS NOAA-20"
+    },
+    {
+      "id": "mil_aircraft",
+      "title": "Avions militaires en vol",
+      "group": "En direct",
+      "description": "Avions militaires qui émettent leur position (ADS-B) en ce moment, dans le monde entier. Les vols sensibles coupent souvent leur transpondeur.",
+      "live": {
+        "format": "adsb",
+        "url": "https://api.adsb.lol/v2/mil",
+        "refresh_s": 30
+      },
+      "style": {
+        "type": "icon",
+        "icon": "jet",
+        "color": "#fee440",
+        "rotate_by": "track",
+        "size": 1.0
+      },
+      "popup": {
+        "title": "flight",
+        "fields": [
+          {
+            "label": "Type",
+            "prop": "t"
+          },
+          {
+            "label": "Immatriculation",
+            "prop": "r"
+          },
+          {
+            "label": "Altitude (pieds)",
+            "prop": "alt_baro",
+            "format": "integer"
+          },
+          {
+            "label": "Vitesse (nœuds)",
+            "prop": "gs",
+            "format": "integer"
+          }
+        ]
+      },
+      "attribution": "adsb.lol (ODbL)"
+    },
+    {
+      "id": "aircraft",
+      "title": "Tous les avions (zone affichée)",
+      "group": "En direct",
+      "description": "Avions autour du centre de la carte (jusqu'à 460 km), mis à jour toutes les 20 secondes.",
+      "live": {
+        "format": "adsb",
+        "url": "https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/{dist}",
+        "refresh_s": 20,
+        "follow_view": true,
+        "max_dist_nm": 250
+      },
+      "style": {
+        "type": "icon",
+        "icon": "plane",
+        "color": "#caf0f8",
+        "rotate_by": "track",
+        "size": 0.8
+      },
+      "popup": {
+        "title": "flight",
+        "fields": [
+          {
+            "label": "Type",
+            "prop": "t"
+          },
+          {
+            "label": "Immatriculation",
+            "prop": "r"
+          },
+          {
+            "label": "Altitude (pieds)",
+            "prop": "alt_baro",
+            "format": "integer"
+          },
+          {
+            "label": "Vitesse (nœuds)",
+            "prop": "gs",
+            "format": "integer"
+          }
+        ]
+      },
+      "attribution": "adsb.lol (ODbL)"
     }
-  ]
+  ],
+  "groups": [
+    "Pays",
+    "Alliances",
+    "Conflits",
+    "Armée",
+    "Mers et océans",
+    "Pétrole et gaz",
+    "Électricité",
+    "Internet",
+    "Transports",
+    "Géographie",
+    "En direct"
+  ],
+  "history": {
+    "title": "Frontières historiques",
+    "group": "Histoire",
+    "default": "1914",
+    "years": [
+      "bc3000",
+      "bc2000",
+      "bc1000",
+      "bc500",
+      "bc323",
+      "bc200",
+      "bc1",
+      "100",
+      "200",
+      "300",
+      "400",
+      "500",
+      "600",
+      "700",
+      "800",
+      "900",
+      "1000",
+      "1100",
+      "1200",
+      "1279",
+      "1300",
+      "1400",
+      "1492",
+      "1500",
+      "1530",
+      "1600",
+      "1650",
+      "1700",
+      "1715",
+      "1783",
+      "1800",
+      "1815",
+      "1880",
+      "1900",
+      "1914",
+      "1920",
+      "1930",
+      "1938",
+      "1945",
+      "1960",
+      "1994",
+      "2000",
+      "2010"
+    ],
+    "description": "Frontières du monde à 43 dates, de 3000 av. J.-C. à 2010. Glisse la frise en bas pour changer d'année.",
+    "source": {
+      "url": "https://raw.githubusercontent.com/aourednik/historical-basemaps/4b5039e50d8d2464b065bd76ad6086cd4597108d/geojson/world_{year}.geojson",
+      "props": [
+        "NAME",
+        "SUBJECTO"
+      ],
+      "precision": 3,
+      "simplify": 0.01
+    },
+    "attribution": "historical-basemaps (A. Ourednik, GPL-3.0)"
+  },
+  "presets": [
+    {
+      "id": "ensemble",
+      "title": "Vue d'ensemble",
+      "layers": [
+        "capitals",
+        "chokepoints",
+        "disputed"
+      ],
+      "indicator": null,
+      "base": "plan"
+    },
+    {
+      "id": "conflits",
+      "title": "Conflits",
+      "layers": [
+        "conflicts",
+        "disputed",
+        "fires",
+        "mil_aircraft"
+      ],
+      "indicator": null,
+      "base": "plan"
+    },
+    {
+      "id": "armee",
+      "title": "Armée",
+      "layers": [
+        "military_bases",
+        "naval_bases",
+        "airbases",
+        "spaceports",
+        "mil_aircraft"
+      ],
+      "indicator": "warheads",
+      "base": "plan"
+    },
+    {
+      "id": "energie",
+      "title": "Énergie",
+      "layers": [
+        "nuclear_plants",
+        "power_coal",
+        "power_gas",
+        "power_oil",
+        "refineries",
+        "platforms",
+        "oil_pipelines_osm",
+        "gas_pipelines_osm",
+        "lng_terminals",
+        "chokepoints"
+      ],
+      "indicator": "oil_rents",
+      "base": "plan"
+    },
+    {
+      "id": "mers",
+      "title": "Mers",
+      "layers": [
+        "chokepoints",
+        "ports",
+        "maritime",
+        "eez",
+        "naval_bases",
+        "platforms"
+      ],
+      "indicator": null,
+      "base": "relief"
+    },
+    {
+      "id": "economie",
+      "title": "Économie",
+      "layers": [
+        "capitals"
+      ],
+      "indicator": "gdp_pc",
+      "base": "plan"
+    },
+    {
+      "id": "alliances",
+      "title": "Alliances",
+      "layers": [
+        "alliance_otan",
+        "alliance_brics",
+        "alliance_otsc"
+      ],
+      "indicator": null,
+      "base": "plan"
+    },
+    {
+      "id": "histoire",
+      "title": "Histoire",
+      "layers": [],
+      "history": "1914",
+      "indicator": null,
+      "base": "relief"
+    },
+    {
+      "id": "ciel",
+      "title": "Vue du ciel",
+      "layers": [
+        "fires",
+        "earthquakes",
+        "volcanoes"
+      ],
+      "indicator": null,
+      "base": "today"
+    }
+  ],
+  "links": [
+    {
+      "title": "DeepStateMap (front en Ukraine)",
+      "url": "https://deepstatemap.live/#{zi}/{lat}/{lon}"
+    },
+    {
+      "title": "ADS-B Exchange (avions)",
+      "url": "https://globe.adsbexchange.com/?lat={lat}&lon={lon}&zoom={zi}"
+    },
+    {
+      "title": "Flightradar24 (avions)",
+      "url": "https://www.flightradar24.com/{lat},{lon}/{zi}"
+    },
+    {
+      "title": "MarineTraffic (navires)",
+      "url": "https://www.marinetraffic.com/en/ais/home/centerx:{lon}/centery:{lat}/zoom:{zi}"
+    },
+    {
+      "title": "GPSJam (brouillage GPS)",
+      "url": "https://gpsjam.org/?lat={lat}&lon={lon}&z={z}"
+    },
+    {
+      "title": "NASA FIRMS (incendies)",
+      "url": "https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@{lon},{lat},{z}z"
+    },
+    {
+      "title": "OpenInfraMap (réseaux)",
+      "url": "https://openinframap.org/#{z}/{lat}/{lon}"
+    },
+    {
+      "title": "Copernicus Browser (satellite)",
+      "url": "https://browser.dataspace.copernicus.eu/?zoom={zi}&lat={lat}&lng={lon}"
+    },
+    {
+      "title": "NASA Worldview (satellite)",
+      "url": "https://worldview.earthdata.nasa.gov/?v={w},{s},{e},{n}"
+    },
+    {
+      "title": "Windy (météo)",
+      "url": "https://www.windy.com/?{lat},{lon},{zi}"
+    },
+    {
+      "title": "Google Maps (satellite)",
+      "url": "https://www.google.com/maps/@{lat},{lon},{zi}z/data=!3m1!1e3"
+    },
+    {
+      "title": "OpenStreetMap",
+      "url": "https://www.openstreetmap.org/#map={zi}/{lat}/{lon}"
+    },
+    {
+      "title": "Liveuamap (actualité des conflits)",
+      "url": "https://liveuamap.com/"
+    },
+    {
+      "title": "ISW (cartes des fronts)",
+      "url": "https://www.understandingwar.org/"
+    },
+    {
+      "title": "CFR Global Conflict Tracker",
+      "url": "https://www.cfr.org/global-conflict-tracker"
+    },
+    {
+      "title": "Submarine Cable Map (câbles)",
+      "url": "https://www.submarinecablemap.com/"
+    },
+    {
+      "title": "Electricity Maps (électricité)",
+      "url": "https://app.electricitymaps.com/map"
+    },
+    {
+      "title": "Cloudflare Radar (coupures Internet)",
+      "url": "https://radar.cloudflare.com/"
+    },
+    {
+      "title": "Earth Nullschool (vents)",
+      "url": "https://earth.nullschool.net/"
+    }
+  ],
+  "search": {
+    "geocoder": "https://photon.komoot.io/api/?q={q}&lang=fr&limit=6",
+    "attribution": "Photon (Komoot) – OpenStreetMap"
+  }
 }

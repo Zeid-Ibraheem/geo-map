@@ -1,11 +1,22 @@
-// Point d'entrée : charge le catalogue, crée la carte et relie panneau, légende et carte.
+// Point d'entrée : charge le catalogue, crée la carte et relie tous les morceaux de la page.
 
 import { buildScale, fillColorExpression } from "./choropleth.js";
+import { renderCountry } from "./country.js";
 import { escapeHtml, formatValue } from "./format.js";
 import { iconImageData, parseIconId } from "./icons.js";
 import { renderLegend } from "./legend.js";
+import { fillTemplate, followsView } from "./links.js";
+import { liveUrl, toGeojson } from "./live.js";
 import { buildPanel } from "./panel.js";
-import { LAYER, composeStyle, overlayLayers, overlaySource, sortOverlays } from "./styles.js";
+import { bindSearch, indexFeatures } from "./search.js";
+import { buildHash, parseHash, yesterdayUtc } from "./state.js";
+import {
+  LAYER, RANK, clickableLayerId, composeStyle, datedTiles, historyLayers, labelFont,
+  opacityProperty, overlayLayers, overlaySource,
+} from "./styles.js";
+import { renderTimebar, yearLabel } from "./timebar.js";
+
+const $ = (selector) => document.querySelector(selector);
 
 async function fetchJson(url) {
   const response = await fetch(url);
@@ -14,14 +25,22 @@ async function fetchJson(url) {
 }
 
 function showError(message) {
-  const box = document.getElementById("error");
+  const box = $("#error");
   box.textContent = message;
   box.hidden = false;
 }
 
+function toast(message, kind = "info", ms = 4500) {
+  const el = document.createElement("div");
+  el.className = `toast ${kind}`;
+  el.textContent = message;
+  $("#toasts").append(el);
+  setTimeout(() => el.remove(), ms);
+}
+
 function popupHtml(title, rows) {
   const lines = rows
-    .filter(([, value]) => value !== "—" && value !== "")
+    .filter(([, value]) => value !== "—" && value !== "" && value != null)
     .map(([label, value]) => `<div><span class="pl">${escapeHtml(label)}</span> ${escapeHtml(value)}</div>`)
     .join("");
   return `<div class="pt">${escapeHtml(title ?? "")}</div>${lines}`;
@@ -36,7 +55,19 @@ function overlayPopup(ov, p) {
   }
   // traduction : table propre au champ, sinon légende de la propriété qui colore la couche
   const translated = (f) => f.values?.[p[f.prop]] ?? (ov.legend && ov.style.color?.by === f.prop ? ov.legend[p[f.prop]] : undefined);
-  return popupHtml(p[ov.popup.title], ov.popup.fields.map((f) => [f.label, translated(f) ?? formatValue(p[f.prop], f.format ?? "text", f.unit)]));
+  const title = p[ov.popup.title] || ov.title;
+  return popupHtml(title, ov.popup.fields.map((f) => [f.label, translated(f) ?? formatValue(p[f.prop], f.format ?? "text", f.unit)]));
+}
+
+function bboxOf(geojson) {
+  let [w, s, e, n] = [180, 90, -180, -90];
+  const visit = (c) => {
+    if (typeof c[0] === "number") {
+      w = Math.min(w, c[0]); e = Math.max(e, c[0]); s = Math.min(s, c[1]); n = Math.max(n, c[1]);
+    } else c.forEach(visit);
+  };
+  for (const f of geojson.features) if (f.geometry) visit(f.geometry.coordinates);
+  return w <= e ? [[w, s], [e, n]] : null;
 }
 
 async function start() {
@@ -45,18 +76,42 @@ async function start() {
     return;
   }
   const catalog = await fetchJson("catalog.json");
-  const stats = await fetchJson("data/stats.json").then((s) => s.indicators).catch(() => ({}));
-  const built = await fetchJson("data/layers.json").catch(() => ({}));
-  const vectorStyle = await fetchJson(catalog.map.vector_style).catch((err) => {
-    console.warn("Fond détaillé indisponible, fond simple utilisé :", err.message);
-    return null;
-  });
+  const [stats, built, report, alliances, vectorStyle] = await Promise.all([
+    fetchJson("data/stats.json").then((s) => s.indicators).catch(() => ({})),
+    fetchJson("data/layers.json").catch(() => ({})),
+    fetchJson("data/report.json").catch(() => null),
+    fetchJson("data/alliances.json").catch(() => null),
+    fetchJson(catalog.map.vector_style).catch((err) => {
+      console.warn("Fond détaillé indisponible, fond simple utilisé :", err.message);
+      return null;
+    }),
+  ]);
 
+  const overlays = new Map(catalog.overlays.map((o) => [o.id, o]));
+  const isAvailable = (o) => !!(o && (o.live || o.raster || built[o.id]));
+  const years = built.history?.years ?? [];
+  const maxDate = yesterdayUtc();
+  const hash = parseHash(location.hash);
+  const defaultBase = catalog.bases.find((b) => b.default) ?? catalog.bases[0];
+
+  const state = {
+    base: catalog.bases.some((b) => b.id === hash.base) ? hash.base : defaultBase.id,
+    indicator: hash.indicator && stats[hash.indicator] ? hash.indicator : null,
+    layers: new Set(),
+    history: hash.history && years.includes(hash.history) ? hash.history : null,
+    date: hash.date && hash.date <= maxDate ? hash.date : maxDate,
+    legendCollapsed: window.innerWidth < 700,
+    country: null,
+  };
+  const startLayers = (hash.layers ?? catalog.overlays.filter((o) => o.visible).map((o) => o.id))
+    .filter((id) => isAvailable(overlays.get(id)));
+
+  // ---------- carte ----------
   const map = new maplibregl.Map({
     container: "map",
-    style: composeStyle(catalog, vectorStyle),
-    center: catalog.map.center,
-    zoom: catalog.map.zoom,
+    style: composeStyle(catalog, vectorStyle, state.date),
+    center: hash.center ?? catalog.map.center,
+    zoom: hash.zoom ?? catalog.map.zoom,
     maxZoom: catalog.map.max_zoom,
     attributionControl: { compact: true },
   });
@@ -65,121 +120,395 @@ async function start() {
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
   map.on("style.load", () => map.setProjection({ type: catalog.map.projection }));
   map.on("error", (e) => console.warn("Carte :", e.error?.message ?? e));
-  // Les icônes sont dessinées seulement quand la carte en a besoin.
   map.on("styleimagemissing", (e) => {
     const icon = parseIconId(e.id);
     if (icon && !map.hasImage(e.id)) map.addImage(e.id, iconImageData(icon.shape, icon.color), { pixelRatio: 2 });
   });
-
   await new Promise((resolve) => map.once("load", resolve));
+  const font = labelFont(map.getStyle(), catalog.map.fallback_font);
 
-  // --- couches superposables ---
-  const available = (ov) => ov.live || built[ov.id];
-  const overlays = sortOverlays(catalog.overlays.filter(available));
-  const layerIdsOf = new Map();
-  for (const ov of overlays) {
-    map.addSource(ov.id, overlaySource(ov));
-    const layers = overlayLayers(ov);
-    for (const layer of layers) map.addLayer(layer);
-    layerIdsOf.set(ov.id, layers.map((l) => l.id));
+  // ---------- empilement des couches ajoutées à la demande ----------
+  const stack = []; // [{id, rank}] du bas vers le haut
+  function addLayerAt(layer, rank) {
+    const above = stack.find((entry) => entry.rank > rank);
+    map.addLayer(layer, above?.id);
+    const at = above ? stack.indexOf(above) : stack.length;
+    stack.splice(at, 0, { id: layer.id, rank });
   }
-  const visible = new Set(overlays.filter((ov) => ov.visible).map((ov) => ov.id));
 
-  // Les couches en direct ne sont rafraîchies que lorsqu'elles sont affichées.
+  // ---------- couches superposables ----------
+  const loaded = new Map(); // id → {layerIds, bbox}
+  const searchEntries = new Map();
   const timers = new Map();
-  function setLive(ov, on) {
-    clearInterval(timers.get(ov.id));
-    timers.delete(ov.id);
-    if (!on) return;
-    const reload = () => map.getSource(ov.id).setData(`${ov.live.url}${ov.live.url.includes("?") ? "&" : "?"}t=${Date.now()}`);
-    reload();
-    timers.set(ov.id, setInterval(reload, ov.live.refresh_s * 1000));
-  }
-  for (const ov of overlays) if (ov.live && ov.visible) setLive(ov, true);
+  const warned = new Set();
+  let panel = null;
 
-  // --- légende ---
-  const legend = document.getElementById("legend");
-  const noData = catalog.map.colors.no_data;
-  let activeIndicator = null;
-  let activeScale = null;
-  const refreshLegend = () => renderLegend(legend, {
-    indicator: activeIndicator,
-    scale: activeScale,
-    noDataColor: noData,
-    overlays: catalog.overlays.filter((ov) => visible.has(ov.id)),
+  function updateCount(ov, geojson, live = false) {
+    const time = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    panel?.setStatus(ov.id, live ? "live" : "", `${geojson.features.length} objets${live ? ` · mis à jour à ${time}` : ""}`);
+  }
+
+  async function loadStatic(ov) {
+    panel?.setStatus(ov.id, "loading");
+    try {
+      const geojson = await fetchJson(`data/${ov.id}.geojson`);
+      map.getSource(ov.id).setData(geojson);
+      loaded.get(ov.id).bbox = bboxOf(geojson);
+      searchEntries.set(ov.id, indexFeatures(ov, geojson));
+      updateCount(ov, geojson);
+    } catch (err) {
+      panel?.setStatus(ov.id, "error", err.message);
+      toast(`${ov.title} : chargement impossible`, "error");
+    }
+  }
+
+  function viewForLive() {
+    const c = map.getCenter();
+    const b = map.getBounds();
+    return { center: [c.lng, c.lat], corner: [b.getEast(), b.getNorth()] };
+  }
+
+  function startLive(ov) {
+    stopLive(ov.id);
+    const tick = async () => {
+      if (!state.layers.has(ov.id)) return;
+      try {
+        const view = viewForLive();
+        const response = await fetch(liveUrl(ov.live, view.center, view.corner));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const geojson = toGeojson(ov.live.format, await response.json());
+        map.getSource(ov.id).setData(geojson);
+        loaded.get(ov.id).bbox = bboxOf(geojson);
+        updateCount(ov, geojson, true);
+      } catch (err) {
+        panel?.setStatus(ov.id, "error", `Source injoignable : ${err.message}`);
+        if (!warned.has(ov.id)) toast(`${ov.title} : source injoignable pour le moment`, "error");
+        warned.add(ov.id);
+      }
+    };
+    tick();
+    timers.set(ov.id, { interval: setInterval(tick, ov.live.refresh_s * 1000), tick });
+  }
+
+  function stopLive(id) {
+    clearInterval(timers.get(id)?.interval);
+    timers.delete(id);
+  }
+
+  let moveTimer = null;
+  map.on("moveend", () => {
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => {
+      for (const [id, t] of timers) if (overlays.get(id).live.follow_view) t.tick();
+    }, 800);
   });
 
-  // --- pays colorés ---
-  let activeClasses = {};
-  function applyIndicator(id) {
-    for (const iso of Object.keys(activeClasses)) map.removeFeatureState({ source: "countries", id: iso });
-    activeClasses = {};
-    activeIndicator = catalog.indicators.find((i) => i.id === id) ?? null;
-    activeScale = activeIndicator ? buildScale(stats[id], catalog.map.palette) : null;
-    const show = activeIndicator ? "visible" : "none";
-    if (activeScale) {
-      activeClasses = activeScale.classes;
-      for (const [iso, cls] of Object.entries(activeClasses)) map.setFeatureState({ source: "countries", id: iso }, { cls });
-      map.setPaintProperty(LAYER.choropleth, "fill-color", fillColorExpression(activeScale.colors, noData));
-    }
-    map.setLayoutProperty(LAYER.choropleth, "visibility", show);
-    if (vectorStyle) map.setLayoutProperty(LAYER.borders, "visibility", show);
-    refreshLegend();
+  function ensureOverlay(ov) {
+    if (loaded.has(ov.id)) return;
+    map.addSource(ov.id, overlaySource(ov, state.date));
+    const layers = overlayLayers({ ...ov, visible: false });
+    for (const layer of layers) addLayerAt(layer, RANK[ov.style.type]);
+    loaded.set(ov.id, { layerIds: layers.map((l) => l.id), bbox: null });
+    if (!ov.live && !ov.raster) loadStatic(ov);
   }
 
-  // --- fonds ---
+  function setOverlay(id, on) {
+    const ov = overlays.get(id);
+    if (!isAvailable(ov)) return;
+    if (on) ensureOverlay(ov);
+    if (on) state.layers.add(id);
+    else state.layers.delete(id);
+    for (const layerId of loaded.get(id)?.layerIds ?? []) map.setLayoutProperty(layerId, "visibility", on ? "visible" : "none");
+    if (ov.live) (on ? startLive(ov) : stopLive(id));
+    panel?.setLayer(id, on);
+    refresh();
+  }
+
+  // ---------- frontières historiques ----------
+  const historyCache = new Map();
+  let historyReady = false;
+  async function setHistory(year) {
+    if (!year) {
+      state.history = null;
+      for (const id of [LAYER.history, LAYER.historyLine, LAYER.historyLabel]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
+      panel?.setLayer("history", false);
+      refresh();
+      return;
+    }
+    if (!historyReady) {
+      map.addSource("history", { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: catalog.history.attribution });
+      for (const layer of historyLayers(catalog.map.history_palette, font)) addLayerAt(layer, RANK.history);
+      historyReady = true;
+    }
+    state.history = year;
+    state.lastHistory = year;
+    for (const id of [LAYER.history, LAYER.historyLine, LAYER.historyLabel]) map.setLayoutProperty(id, "visibility", "visible");
+    panel?.setLayer("history", true);
+    refresh();
+    try {
+      if (!historyCache.has(year)) historyCache.set(year, await fetchJson(`data/history/${year}.geojson`));
+      if (state.history === year) map.getSource("history").setData(historyCache.get(year));
+    } catch {
+      toast(`Frontières de ${yearLabel(year)} : chargement impossible`, "error");
+    }
+  }
+
+  let playTimer = null;
+  function togglePlay() {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    } else {
+      playTimer = setInterval(() => {
+        const i = years.indexOf(state.history);
+        if (i < 0 || i >= years.length - 1) return togglePlay();
+        setHistory(years[i + 1]);
+      }, 1600);
+    }
+    refreshTimebar();
+  }
+
+  // ---------- fond, date, indicateur ----------
   function applyBase(id) {
+    state.base = id;
     for (const b of catalog.bases) {
       if (b.tiles) map.setLayoutProperty(LAYER.base(b.id), "visibility", b.id === id ? "visible" : "none");
     }
+    panel?.setBase(id);
+    refresh();
   }
-  const defaultBase = catalog.bases.find((b) => b.default);
-  if (defaultBase?.tiles) applyBase(defaultBase.id);
 
-  buildPanel(document.getElementById("panel"), { ...catalog, overlays: catalog.overlays.filter(available) }, stats, {
+  function setDate(date) {
+    state.date = date;
+    const update = (sourceId, tiles) => map.getSource(sourceId)?.setTiles?.(datedTiles(tiles, date));
+    for (const b of catalog.bases) if (b.dated) update(`base-${b.id}`, b.tiles);
+    for (const ov of catalog.overlays) if (ov.dated && loaded.has(ov.id)) update(ov.id, ov.raster.tiles);
+    refresh();
+  }
+
+  let activeClasses = {};
+  let activeScale = null;
+  function applyIndicator(id) {
+    for (const iso of Object.keys(activeClasses)) map.removeFeatureState({ source: "countries", id: iso });
+    activeClasses = {};
+    const indicator = catalog.indicators.find((i) => i.id === id && stats[i.id]) ?? null;
+    state.indicator = indicator?.id ?? null;
+    activeScale = indicator ? buildScale(stats[indicator.id], catalog.map.palette) : null;
+    if (activeScale) {
+      activeClasses = activeScale.classes;
+      for (const [iso, cls] of Object.entries(activeClasses)) map.setFeatureState({ source: "countries", id: iso }, { cls });
+      map.setPaintProperty(LAYER.choropleth, "fill-color", fillColorExpression(activeScale.colors, catalog.map.colors.no_data));
+    }
+    const show = indicator ? "visible" : "none";
+    map.setLayoutProperty(LAYER.choropleth, "visibility", show);
+    if (vectorStyle) map.setLayoutProperty(LAYER.borders, "visibility", show);
+    panel?.setIndicator(state.indicator);
+    if (state.country) openCountry(state.country);
+    refresh();
+  }
+
+  // ---------- fiche pays ----------
+  const countryBox = $("#country");
+  function openCountry(props) {
+    state.country = props;
+    renderCountry(countryBox, props, catalog.indicators, stats, alliances, state.indicator);
+    map.setFilter(LAYER.highlight, ["==", ["get", "iso3"], props.iso3 ?? ""]);
+    document.body.classList.add("has-country");
+  }
+  function closeCountry() {
+    state.country = null;
+    countryBox.hidden = true;
+    map.setFilter(LAYER.highlight, ["==", ["get", "iso3"], ""]);
+    document.body.classList.remove("has-country");
+  }
+  countryBox.addEventListener("click", (e) => {
+    if (e.target.closest("[data-action=close]")) return closeCountry();
+    const row = e.target.closest("[data-indicator]");
+    if (row) applyIndicator(row.dataset.indicator === state.indicator ? null : row.dataset.indicator);
+  });
+
+  // ---------- légende, frise, adresse ----------
+  function refreshLegend() {
+    renderLegend($("#legend"), {
+      indicator: catalog.indicators.find((i) => i.id === state.indicator),
+      scale: activeScale,
+      noDataColor: catalog.map.colors.no_data,
+      overlays: catalog.overlays.filter((o) => state.layers.has(o.id)),
+      history: state.history,
+      palette: catalog.map.history_palette,
+      collapsed: state.legendCollapsed,
+    }, () => {
+      state.legendCollapsed = !state.legendCollapsed;
+      refreshLegend();
+    });
+  }
+
+  function refreshTimebar() {
+    const datedBase = catalog.bases.find((b) => b.id === state.base)?.dated;
+    const datedLayer = catalog.overlays.some((o) => o.dated && state.layers.has(o.id));
+    renderTimebar($("#timebar"), {
+      showHistory: !!state.history,
+      history: state.history,
+      years,
+      playing: !!playTimer,
+      showDate: !!(datedBase || datedLayer),
+      date: state.date,
+      maxDate,
+    }, { onYear: setHistory, onDate: setDate, onPlay: togglePlay });
+  }
+
+  function currentHash() {
+    const c = map.getCenter();
+    return buildHash({
+      center: [c.lng, c.lat],
+      zoom: map.getZoom(),
+      base: state.base === defaultBase.id ? null : state.base,
+      indicator: state.indicator,
+      layers: [...state.layers],
+      history: state.history,
+      date: state.date === maxDate ? null : state.date,
+    });
+  }
+  let hashTimer = null;
+  function refreshHash() {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(() => history.replaceState(null, "", currentHash()), 300);
+  }
+  map.on("moveend", refreshHash);
+
+  function refresh() {
+    refreshLegend();
+    refreshTimebar();
+    refreshHash();
+    document.querySelectorAll("#presets .chip").forEach((c) => c.classList.remove("active"));
+  }
+
+  // ---------- panneau ----------
+  panel = buildPanel($("#panel"), { catalog, stats, built, report }, {
     onBase: applyBase,
     onIndicator: applyIndicator,
-    onOverlay(id, on) {
-      for (const layerId of layerIdsOf.get(id)) map.setLayoutProperty(layerId, "visibility", on ? "visible" : "none");
-      if (on) visible.add(id);
-      else visible.delete(id);
-      const ov = catalog.overlays.find((o) => o.id === id);
-      if (ov.live) setLive(ov, on);
-      refreshLegend();
+    onToggle: (id, on) => (id === "history" ? setHistory(on ? state.lastHistory ?? (years.includes(catalog.history.default) ? catalog.history.default : years.at(-1)) : null) : setOverlay(id, on)),
+    onOpacity(id, value) {
+      const ids = id === "history" ? [LAYER.history] : loaded.get(id)?.layerIds ?? [];
+      for (const layerId of ids) {
+        const layer = map.getLayer(layerId);
+        if (!layer) continue;
+        const prop = opacityProperty(layer.type);
+        if (prop) map.setPaintProperty(layerId, prop, id === "history" ? 0.42 * value : value);
+      }
+    },
+    onZoomTo(id) {
+      const bbox = loaded.get(id)?.bbox;
+      if (bbox) map.fitBounds(bbox, { padding: 60, maxZoom: 8 });
+      else toast("Active d'abord la couche pour la voir en entier.");
+    },
+    onHideAll() {
+      for (const id of [...state.layers]) setOverlay(id, false);
+      setHistory(null);
+      applyIndicator(null);
     },
   });
-  refreshLegend();
 
-  const missing = catalog.overlays.filter((ov) => !available(ov));
-  if (missing.length) console.info("Couches non préparées (voir README) :", missing.map((o) => o.id).join(", "));
+  // ---------- vues prédéfinies ----------
+  const presets = $("#presets");
+  presets.innerHTML = catalog.presets.map((p) => `<button class="chip" data-preset="${escapeHtml(p.id)}">${escapeHtml(p.title)}</button>`).join("");
+  presets.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-preset]");
+    if (!chip) return;
+    const preset = catalog.presets.find((p) => p.id === chip.dataset.preset);
+    const wanted = new Set(preset.layers.filter((id) => isAvailable(overlays.get(id))));
+    for (const id of [...state.layers]) if (!wanted.has(id)) setOverlay(id, false);
+    for (const id of wanted) if (!state.layers.has(id)) setOverlay(id, true);
+    applyIndicator(preset.indicator ?? null);
+    if (preset.base) applyBase(preset.base);
+    setHistory(preset.history && years.includes(preset.history) ? preset.history : null);
+    panel.openGroupsOf(wanted);
+    chip.classList.add("active");
+  });
 
-  // --- fenêtres d'information au clic ---
-  const overlayByLayer = new Map();
-  for (const ov of overlays) if (ov.popup) overlayByLayer.set(LAYER.overlay(ov.id), ov);
-  const isShown = (id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";
+  // ---------- ouvrir dans…, partager ----------
+  const linksMenu = $("#links-menu");
+  $("#btn-links").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!linksMenu.hidden) return (linksMenu.hidden = true);
+    const c = map.getCenter();
+    const b = map.getBounds();
+    const view = { lat: c.lat, lon: c.lng, zoom: map.getZoom(), bounds: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()] };
+    const item = (l) => `<a href="${escapeHtml(fillTemplate(l.url, view))}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.title)}</a>`;
+    linksMenu.innerHTML = `
+      <div class="menu-title">À cet endroit</div>${catalog.links.filter((l) => followsView(l.url)).map(item).join("")}
+      <div class="menu-title">Sites de référence</div>${catalog.links.filter((l) => !followsView(l.url)).map(item).join("")}`;
+    linksMenu.hidden = false;
+  });
+  document.addEventListener("click", (e) => {
+    if (!linksMenu.contains(e.target)) linksMenu.hidden = true;
+  });
+  $("#btn-share").addEventListener("click", async () => {
+    const url = `${location.origin}${location.pathname}${currentHash()}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Lien de cette vue copié.");
+    } catch {
+      prompt("Copie ce lien :", url);
+    }
+  });
+  $("#btn-panel").addEventListener("click", () => document.body.classList.toggle("panel-hidden"));
+  if (window.innerWidth < 700) document.body.classList.add("panel-hidden");
 
+  // ---------- recherche ----------
+  const marker = new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { className: "found" }) });
+  bindSearch($("#search"), $("#search-results"), {
+    geocoderUrl: catalog.search?.geocoder,
+    localEntries: () => [...searchEntries].filter(([id]) => state.layers.has(id)).flatMap(([, entries]) => entries), // couches affichées
+    onPick(result) {
+      if (result.extent) {
+        const [w, n, e, s] = result.extent;
+        map.fitBounds([[w, s], [e, n]], { padding: 60, maxZoom: 12 });
+      } else {
+        map.flyTo({ center: result.coords, zoom: Math.max(map.getZoom(), result.layer ? 9 : 11) });
+      }
+      marker.setLngLat(result.coords).addTo(map);
+    },
+  });
+  document.addEventListener("keydown", (e) => {
+    const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName);
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      $("#search").focus();
+    }
+    if (e.key === "Escape") {
+      closeCountry();
+      linksMenu.hidden = true;
+    }
+  });
+
+  // ---------- clics sur la carte ----------
   map.on("click", (e) => {
-    const layers = [...overlayByLayer.keys(), LAYER.choropleth].filter(isShown);
+    const shown = (id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";
+    const clickable = catalog.overlays.filter((o) => o.popup && state.layers.has(o.id)).map(clickableLayerId);
+    const layers = [...clickable, LAYER.history, LAYER.hit].filter(shown);
     const [feature] = map.queryRenderedFeatures(e.point, { layers });
     if (!feature) return;
-    const ov = overlayByLayer.get(feature.layer.id);
+    const layerId = feature.layer.id;
     const p = feature.properties;
-    let html;
-    if (ov) {
-      html = overlayPopup(ov, p);
-    } else {
-      const d = stats[activeIndicator.id]?.[p.iso3];
-      html = popupHtml(p.name, [
-        [activeIndicator.title, d ? formatValue(d.v, activeIndicator.format, activeIndicator.unit) : "pas de donnée"],
-        ["Année", d?.y ? String(d.y) : "—"],
-      ]);
-    }
+    if (layerId === LAYER.hit) return openCountry(p);
+    const html = layerId === LAYER.history
+      ? popupHtml(p.NAME, [["Dépend de", p.SUBJECTO ?? "—"], ["Date", yearLabel(state.history)]])
+      : overlayPopup(catalog.overlays.find((o) => clickableLayerId(o) === layerId), p);
     new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setHTML(html).addTo(map);
   });
   map.on("mousemove", (e) => {
-    const layers = [...overlayByLayer.keys()].filter(isShown);
-    map.getCanvas().style.cursor = layers.length && map.queryRenderedFeatures(e.point, { layers }).length ? "pointer" : "";
+    const ids = catalog.overlays.filter((o) => o.popup && state.layers.has(o.id)).map(clickableLayerId).filter((id) => map.getLayer(id));
+    map.getCanvas().style.cursor = ids.length && map.queryRenderedFeatures(e.point, { layers: ids }).length ? "pointer" : "";
   });
+
+  // ---------- état de départ (lien partagé ou catalogue) ----------
+  applyBase(state.base);
+  for (const id of startLayers) setOverlay(id, true);
+  if (state.indicator) applyIndicator(state.indicator);
+  if (state.history) setHistory(state.history);
+  panel.openGroupsOf(startLayers);
+  refresh();
 }
 
 start().catch((err) => {

@@ -13,6 +13,11 @@ const PATHS = {
   flame: "M12 1.5c1.2 3.8 5.5 5.8 5.5 11a5.5 5.5 0 01-11 0c0-2.2 1.1-3.8 2.7-4.9-.2 2.2.9 3.3 2 3.5-.2-3.4.3-6.6.8-9.6z",
   diamond: "M12 2l10 10-10 10L2 12z",
   rocket: "M12 1.5c3.2 2.2 4.8 5.8 4.8 10l2.2 3.8h-3.8l-1 3.2h-4.4l-1-3.2H5l2.2-3.8c0-4.2 1.6-7.8 4.8-10z",
+  factory: "M2 21V11l5 3v-3l5 3v-3l5 3V3h4v18zM6 17h2v2H6zm5 0h2v2h-2zm5 0h2v2h-2z",
+  rig: "M10.5 2h3v3H16l2.5 8h-3l1 4H20v2H4v-2h3.5l1-4h-3L8 5h2.5zM9.6 13h4.8l-.8-3h-3.2zM3 20h18v2H3z",
+  anchor: "M12 2a2.6 2.6 0 0 1 1.1 4.95V9h3.4v2h-3.4v8.8c2.4-.4 4.3-2.2 4.8-4.6H16l3-3.2 3 3.2h-1.9c-.6 3.9-4 6.8-8.1 6.8s-7.5-2.9-8.1-6.8H2l3-3.2 3 3.2H6.1c.5 2.4 2.4 4.2 4.8 4.6V11H7.5V9h3.4V6.95A2.6 2.6 0 0 1 12 2zm0 1.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z",
+  shield: "M12 2l8.5 3.2v6.3c0 5.2-3.6 9.6-8.5 10.9-4.9-1.3-8.5-5.7-8.5-10.9V5.2zM12 6.5l1.5 3.1 3.4.4-2.5 2.3.7 3.4-3.1-1.7-3.1 1.7.7-3.4L7.1 10l3.4-.4z",
+  server: "M4 3h16v5H4zM4 10h16v5H4zM4 17h16v4H4zM6.5 4.8h2v1.4h-2zM6.5 11.8h2v1.4h-2z",
 };
 
 const SHAPES = new Set([...Object.keys(PATHS), "atom"]);
@@ -41,7 +46,7 @@ function drawGlyph(ctx, shape, color) {
     ctx.fill();
     return;
   }
-  ctx.fill(new Path2D(PATHS[shape]));
+  ctx.fill(new Path2D(PATHS[shape]), "evenodd"); // les formes intérieures deviennent des trous
 }
 
 /** Dessine l'icône dans un canevas carré de `px` pixels. */
