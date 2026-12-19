@@ -1,0 +1,35 @@
+{
+  "title": "Membres des grandes alliances, décembre 2026",
+  "verified_on": "2026-12-19",
+  "notes": [
+    "OTAN : 32 membres depuis l'entrée de la Suède (mars 2024).",
+    "UE : 27 membres.",
+    "BRICS : 10 membres confirmés ; l'Arabie saoudite figure sur la liste officielle du Brésil (présidence 2025) mais n'a pas confirmé publiquement son adhésion.",
+    "OTSC : l'Arménie a gelé sa participation en février 2024 et a perdu son droit de vote au sommet du 11 novembre 2026, mais reste membre sur le papier.",
+    "OCS : 10 membres depuis l'entrée de la Biélorussie (juillet 2024)."
+  ],
+  "alliances": {
+    "otan": {
+      "name": "OTAN",
+      "members": ["ALB", "BEL", "BGR", "CAN", "HRV", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "ISL", "ITA", "LVA", "LTU", "LUX", "MNE", "NLD", "MKD", "NOR", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE", "TUR", "GBR", "USA"]
+    },
+    "ue": {
+      "name": "Union européenne",
+      "members": ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
+    },
+    "brics": {
+      "name": "BRICS",
+      "members": ["BRA", "RUS", "IND", "CHN", "ZAF", "EGY", "ETH", "IRN", "ARE", "IDN", "SAU"],
+      "status": { "SAU": "non confirmé" }
+    },
+    "otsc": {
+      "name": "OTSC (alliance militaire autour de la Russie)",
+      "members": ["RUS", "BLR", "KAZ", "KGZ", "TJK", "ARM"],
+      "status": { "ARM": "gelé" }
+    },
+    "ocs": {
+      "name": "OCS (Organisation de coopération de Shanghai)",
+      "members": ["CHN", "RUS", "IND", "PAK", "KAZ", "KGZ", "TJK", "UZB", "IRN", "BLR"]
+    }
+  }
+}

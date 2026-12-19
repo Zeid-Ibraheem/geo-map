@@ -69,7 +69,7 @@ class SourceTests(unittest.TestCase):
         csv_file.write_text("name,latitude,longitude,capacity_mw,primary_fuel\nA,48.7,6.2,1300.0,Nuclear\nB,,1,5,Gas\nC,10,20,,Gas\n")
         src = {"url": "x", "format": "csv-points", "lat": "latitude", "lon": "longitude", "numeric": ["capacity_mw"],
                "filters": [{"prop": "primary_fuel", "in": ["Gas"]}]}
-        feats = read_features(src, lambda url: csv_file, self.tmp, REPO)
+        feats = read_features(src, lambda url, **_: csv_file, self.tmp, REPO)
         self.assertEqual([f["properties"] for f in feats], [{"name": "C", "capacity_mw": None, "primary_fuel": "Gas"}])
 
     def test_manual_zip(self):
@@ -89,6 +89,79 @@ class SourceTests(unittest.TestCase):
     def test_repo_file(self):
         feats = read_features({"path": "static-data/chokepoints.geojson"}, None, self.tmp, REPO)
         self.assertEqual(len(feats), 10)
+
+
+class NewSourceTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def test_overpass_points_and_lines(self):
+        import json
+        from geomap.sources import overpass_features, overpass_url
+        payload = {"elements": [
+            {"type": "node", "id": 1, "lat": 48.7, "lon": 6.2, "tags": {"name": "Raffinerie A"}},
+            {"type": "way", "id": 2, "center": {"lat": 10, "lon": 20}, "tags": {"name": "Base B"}},
+            {"type": "way", "id": 3, "geometry": [{"lat": 0, "lon": 0}, {"lat": 1, "lon": 1}], "tags": {"name": "Gazoduc C"}},
+        ]}
+        feats = overpass_features(payload)
+        self.assertEqual([f["geometry"]["type"] for f in feats], ["Point", "Point", "LineString"])
+        self.assertEqual(feats[1]["geometry"]["coordinates"], [20, 10])
+        self.assertEqual(feats[0]["properties"]["osm"], "node/1")
+        content = self.tmp / "op.json"
+        content.write_text(json.dumps(payload))
+        points = read_features({"overpass": "nwr[x];", "props": ["name"]}, lambda url, **_: content, self.tmp, REPO)
+        self.assertEqual([f["properties"]["name"] for f in points], ["Raffinerie A", "Base B"])
+        lines = read_features({"overpass": "way[x];", "geometry": "line"}, lambda url, **_: content, self.tmp, REPO)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("out%20tags%20center", overpass_url("nwr[x];"))
+        self.assertIn("out%20tags%20geom", overpass_url("way[x];", "line"))
+
+    def test_several_urls_with_zip(self):
+        import zipfile
+        z = self.tmp / "ged.zip"
+        with zipfile.ZipFile(z, "w") as archive:
+            archive.writestr("GEDEvent_v26_1.csv", "year,latitude,longitude,best\n2024,1,2,10\n2010,3,4,5\n")
+        plain = self.tmp / "candidate.csv"
+        plain.write_text("year,latitude,longitude,best\n2026,5,6,1\n")
+        files = {"a": z, "b": plain}
+        src = {"urls": ["a", "b"], "zip_member": "*.csv", "format": "csv-points", "lat": "latitude", "lon": "longitude",
+               "numeric": ["year", "best"], "filters": [{"prop": "year", "regex": "^(202[0-9])$"}]}
+        feats = read_features(src, lambda url, **_: files[url], self.tmp, REPO)
+        self.assertEqual([f["properties"]["year"] for f in feats], [2024, 2026])
+
+    def test_alliances(self):
+        countries = [{"type": "Feature", "geometry": None, "properties": {"iso3": c, "name": c}} for c in ("FRA", "ARM", "RUS", "CHE")]
+        feats = read_features({"alliance": "otsc", "path": "static-data/alliances-2026.json"}, None, self.tmp, REPO, lambda: countries)
+        self.assertEqual({f["properties"]["iso3"]: f["properties"]["statut"] for f in feats}, {"ARM": "gelé", "RUS": "membre"})
+        import json
+        data = json.loads((REPO / "static-data/alliances-2026.json").read_text())
+        self.assertEqual(len(data["alliances"]["otan"]["members"]), 32)
+        self.assertEqual(len(data["alliances"]["ue"]["members"]), 27)
+
+    def test_stable_index(self):
+        self.assertEqual(tf.stable_index("France", 10), tf.stable_index("France", 10))
+        self.assertTrue(0 <= tf.stable_index("Empire ottoman", 10) < 10)
+        self.assertEqual(tf.stable_index(None, 10), 0)
+
+
+class FetchTests(unittest.TestCase):
+    def test_stale_copy_used_when_download_fails(self):
+        import os
+        import tempfile
+        import time
+        from geomap import fetch as fetch_mod
+        cache = Path(tempfile.mkdtemp())
+        url = "https://exemple.invalid/donnees.json"
+        old = fetch_mod.cache_path(cache, url)
+        old.write_text("ancien")
+        os.utime(old, (time.time() - 40 * 86400,) * 2)
+        original = fetch_mod._download
+        fetch_mod._download = lambda u, t: (_ for _ in ()).throw(OSError("réseau coupé"))
+        try:
+            self.assertEqual(fetch_mod.fetch(url, cache, max_age_days=30).read_text(), "ancien")
+        finally:
+            fetch_mod._download = original
 
 
 class IndicatorTests(unittest.TestCase):

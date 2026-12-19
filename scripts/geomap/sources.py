@@ -1,9 +1,14 @@
 """Lecture d'une source décrite dans le catalogue → liste d'objets GeoJSON.
 
-Formats : "geojson" (par défaut), "json-points" (liste d'enregistrements avec lat/lon),
-"csv-points" (CSV avec colonnes lat/lon).
-Une source "manual" désigne un fichier téléchargé à la main (formulaire obligatoire),
-déposé dans le dossier manual-data/ ; il peut être dans une archive .zip.
+Où sont les données :
+  "url" / "urls"   une ou plusieurs adresses (contenus fusionnés)
+  "overpass"       requête OpenStreetMap (API Overpass)
+  "path"           fichier du dépôt (données saisies à la main, avec leur source)
+  "manual"         fichier téléchargé à la main (formulaire obligatoire), dans manual-data/
+  "alliance"       pays membres d'une alliance (static-data/alliances-*.json)
+
+Formats : "geojson" (défaut), "json-points", "csv-points" (colonnes lat/lon), "overpass".
+"zip_member" : le contenu téléchargé est un .zip, on y prend le fichier qui correspond.
 """
 
 from __future__ import annotations
@@ -15,31 +20,65 @@ import json
 import zipfile
 from pathlib import Path
 from typing import Callable
+from urllib.parse import quote
 
 from . import transform as tf
+
+OVERPASS_URL = "https://overpass-api.de/api/interpreter?data="
 
 
 class ManualFileMissing(RuntimeError):
     """Le fichier à télécharger à la main n'est pas encore là."""
 
 
-def _find_manual(manual_dir: Path, spec: dict) -> tuple[str, bytes]:
-    """Renvoie (nom, contenu) du fichier correspondant ; cherche aussi dans les .zip."""
-    file_glob, member_glob = spec["file"], spec.get("member", "*.geojson")
-    candidates = sorted(manual_dir.glob(file_glob)) if manual_dir.exists() else []
+def overpass_url(query: str, geometry: str = "point") -> str:
+    """Requête complète encodée dans l'URL : centres des objets (points) ou tracés (lignes)."""
+    body = " ".join(query.split())
+    output = "out tags geom qt;" if geometry == "line" else "out tags center qt;"
+    return OVERPASS_URL + quote(f"[out:json][timeout:900][maxsize:1073741824];({body});{output}")
+
+
+def _zip_member(content: bytes, member_glob: str) -> bytes:
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        members = [m for m in archive.namelist() if fnmatch.fnmatch(Path(m).name.lower(), member_glob.lower())]
+        if not members:
+            raise ValueError(f"aucun fichier « {member_glob} » dans l'archive")
+        return archive.read(max(members, key=lambda m: archive.getinfo(m).file_size))
+
+
+def _find_manual(manual_dir: Path, spec: dict) -> bytes:
+    """Contenu du fichier manuel ; cherche aussi dans les .zip."""
+    candidates = sorted(manual_dir.glob(spec["file"])) if manual_dir.exists() else []
     for path in reversed(candidates):  # le plus récent par ordre de nom (dates dans les noms)
         if path.suffix.lower() != ".zip":
-            return path.name, path.read_bytes()
-        with zipfile.ZipFile(path) as archive:
-            members = [m for m in archive.namelist() if fnmatch.fnmatch(Path(m).name.lower(), member_glob.lower())]
-            if members:
-                biggest = max(members, key=lambda m: archive.getinfo(m).file_size)
-                return f"{path.name}/{biggest}", archive.read(biggest)
-    raise ManualFileMissing(f"à télécharger à la main : {spec['how']} → déposer dans {manual_dir}/ ({file_glob})")
+            return path.read_bytes()
+        try:
+            return _zip_member(path.read_bytes(), spec.get("member", "*.geojson"))
+        except ValueError:
+            continue
+    raise ManualFileMissing(f"à télécharger à la main : {spec['how']} → déposer dans {manual_dir}/ ({spec['file']})")
+
+
+def overpass_features(payload: dict) -> list[dict]:
+    """Éléments OpenStreetMap → points (nœuds, centres) ou lignes (chemins avec géométrie)."""
+    features = []
+    for el in payload.get("elements", []):
+        props = {**el.get("tags", {}), "osm": f"{el['type']}/{el['id']}"}
+        coords = [[p["lon"], p["lat"]] for p in el.get("geometry") or [] if p]
+        if el["type"] == "way" and len(coords) >= 2:
+            features.append({"type": "Feature", "geometry": {"type": "LineString", "coordinates": coords}, "properties": props})
+            continue
+        point = el.get("center") or (el if "lat" in el else None)
+        if point is None:
+            continue
+        features.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [point["lon"], point["lat"]]}, "properties": props})
+    return features
 
 
 def _parse(content: bytes, src: dict) -> list[dict]:
-    fmt = src.get("format", "geojson")
+    fmt = src.get("format", "overpass" if "overpass" in src else "geojson")
+    if "zip_member" in src and content[:4] == b"PK\x03\x04":  # archive .zip (les autres URL passent telles quelles)
+        content = _zip_member(content, src["zip_member"])
     text = content.decode("utf-8-sig")
     if fmt == "geojson":
         return json.loads(text)["features"]
@@ -47,17 +86,40 @@ def _parse(content: bytes, src: dict) -> list[dict]:
         return tf.points_from_records(json.loads(text), src["lat"], src["lon"], src.get("numeric"))
     if fmt == "csv-points":
         return tf.points_from_records(csv.DictReader(io.StringIO(text)), src["lat"], src["lon"], src.get("numeric"))
+    if fmt == "overpass":
+        features = overpass_features(json.loads(text))
+        wanted = "LineString" if src.get("geometry") == "line" else "Point"
+        return [f for f in features if f["geometry"]["type"] == wanted]
     raise ValueError(f"format inconnu : {fmt}")
 
 
-def read_features(src: dict, get_path: Callable[[str], Path], manual_dir: Path, repo_root: Path) -> list[dict]:
+def alliance_features(src: dict, repo_root: Path, countries: list[dict]) -> list[dict]:
+    """Contours des pays membres, avec leur statut (membre, gelé…)."""
+    data = json.loads((repo_root / src["path"]).read_text(encoding="utf-8"))
+    alliance = data["alliances"][src["alliance"]]
+    members = set(alliance["members"])
+    status = alliance.get("status", {})
+    return [
+        {**f, "properties": {**f["properties"], "statut": status.get(f["properties"]["iso3"], "membre")}}
+        for f in countries if f["properties"]["iso3"] in members
+    ]
+
+
+def read_features(src: dict, get_path: Callable[..., Path], manual_dir: Path, repo_root: Path,
+                  countries: Callable[[], list[dict]] | None = None) -> list[dict]:
+    if "alliance" in src:
+        return alliance_features(src, repo_root, countries())
     if "manual" in src:
-        _, content = _find_manual(manual_dir, src["manual"])
-    elif "path" in src:  # fichier du dépôt (données saisies à la main, avec leur source)
-        content = (repo_root / src["path"]).read_bytes()
+        contents = [_find_manual(manual_dir, src["manual"])]
+    elif "path" in src:
+        contents = [(repo_root / src["path"]).read_bytes()]
     else:
-        content = get_path(src["url"]).read_bytes()
-    features = _parse(content, src)
+        if "overpass" in src:
+            urls = [overpass_url(src["overpass"], src.get("geometry", "point"))]
+        else:
+            urls = src.get("urls") or [src["url"]]
+        contents = [get_path(u, max_age_days=src.get("max_age_days")).read_bytes() for u in urls]
+    features = [f for content in contents for f in _parse(content, src)]
     features = tf.apply_filters(features, src.get("filters"))
     features = tf.select_props(features, src.get("props"))
     return tf.transform_features(features, precision=src.get("precision"), simplify=src.get("simplify"))

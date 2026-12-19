@@ -157,17 +157,22 @@ def first_valid(props: dict, keys: list[str]) -> str | None:
     return None
 
 
-def prepare_countries(features: Iterable[Feature], id_props: list[str], name_props: list[str]) -> list[Feature]:
-    """Ajoute `iso3` (clé de jointure avec les indicateurs) et `name`, retire le reste."""
+def prepare_countries(features: Iterable[Feature], id_props: list[str], name_props: list[str],
+                      iso2_props: list[str] | None = None) -> list[Feature]:
+    """Ajoute `iso3` (clé de jointure avec les indicateurs), `iso2` (drapeau) et `name`, retire le reste."""
     out = []
     for f in features:
         p = f.get("properties") or {}
-        out.append({
-            "type": "Feature",
-            "geometry": f.get("geometry"),
-            "properties": {"iso3": first_valid(p, id_props), "name": first_valid(p, name_props)},
-        })
+        props = {"iso3": first_valid(p, id_props), "name": first_valid(p, name_props)}
+        if iso2_props:
+            props["iso2"] = first_valid(p, iso2_props)
+        out.append({"type": "Feature", "geometry": f.get("geometry"), "properties": props})
     return out
+
+
+def stable_index(text: str | None, modulo: int) -> int:
+    """Même texte → même numéro, quel que soit le lancement (contrairement à hash())."""
+    return sum(ord(ch) * (i + 1) for i, ch in enumerate(text or "")) % modulo
 
 
 def feature_collection(features: list[Feature]) -> dict:

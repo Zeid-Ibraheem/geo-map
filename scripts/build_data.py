@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """Prépare les données de la carte à partir de web/catalog.json.
 
-Télécharge chaque source (avec cache), la filtre et l'allège, puis écrit :
-  web/data/countries.geojson   contours des pays + code ISO3
-  web/data/<id>.geojson        une couche par fichier
-  web/data/layers.json         liste des couches prêtes (la page n'affiche que celles-ci)
-  web/data/stats.json          indicateurs par pays (PIB, dette, ogives…)
-  web/vendor/                  la bibliothèque MapLibre (version figée dans le catalogue)
+Télécharge chaque source (avec cache), la filtre et l'allège, puis écrit dans web/data/ :
+  countries.geojson         contours des pays (codes ISO, nom)
+  <id>.geojson              une couche par fichier
+  history/<année>.geojson   frontières historiques
+  layers.json               couches prêtes (la page n'affiche que celles-ci)
+  stats.json                indicateurs par pays (PIB, dette, ogives…)
+  report.json               ce qui a échoué ou attend un fichier manuel
+et la bibliothèque MapLibre dans web/vendor/ (version figée dans le catalogue).
 
 Exemples :
   python3 scripts/build_data.py                         # tout
   python3 scripts/build_data.py --only ports            # une seule couche
   python3 scripts/build_data.py --only stats --refresh  # retélécharge les indicateurs
+  python3 scripts/build_data.py --tolerant              # sur GitHub : une source en panne ne bloque pas la publication
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -47,11 +51,10 @@ def read_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def build_countries(spec: dict, get_path) -> int:
+def load_countries(spec: dict, get_path) -> list[dict]:
     raw = json.loads(get_path(spec["url"]).read_text(encoding="utf-8"))
-    features = tf.prepare_countries(raw["features"], spec["id_props"], spec["name_props"])
-    features = tf.transform_features(features, precision=spec.get("precision"))
-    return write_json(DATA / "countries.geojson", tf.feature_collection(features))
+    features = tf.prepare_countries(raw["features"], spec["id_props"], spec["name_props"], spec.get("iso2_props"))
+    return tf.transform_features(features, precision=spec.get("precision"))
 
 
 def build_stats(indicators: list[dict], get_json, previous: dict) -> tuple[dict, list[str]]:
@@ -63,13 +66,13 @@ def build_stats(indicators: list[dict], get_json, previous: dict) -> tuple[dict,
             if not values:
                 raise ValueError("aucune valeur reçue")
             out[spec["id"]] = values
-            print(f"  ok    indicateur {spec['id']:<22} {len(values)} pays")
+            print(f"  ok      indicateur {spec['id']:<22} {len(values)} pays")
         except Exception as exc:  # noqa: BLE001 — on veut continuer avec les autres
             errors.append(f"indicateur {spec['id']} : {exc}")
             kept = spec["id"] in previous
             if kept:
                 out[spec["id"]] = previous[spec["id"]]
-            print(f"  ÉCHEC indicateur {spec['id']:<22} {'(ancienne version conservée) ' if kept else ''}{exc}")
+            print(f"  ÉCHEC   indicateur {spec['id']:<22} {'(ancienne version conservée) ' if kept else ''}{exc}")
     return out, errors
 
 
@@ -81,15 +84,31 @@ def vendor_maplibre(version: str, get_path) -> None:
         target.write_bytes(get_path(base + name).read_bytes())
 
 
+def write_summary(errors: list[str], waiting: list[str], manifest: dict) -> None:
+    """Résumé lisible dans l'onglet Actions de GitHub (variable fournie par GitHub)."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary:
+        return
+    lines = [f"## Données de la carte : {len(manifest)} couches prêtes", ""]
+    if errors:
+        lines += ["### Échecs", *[f"- {e}" for e in errors], ""]
+    if waiting:
+        lines += ["### En attente d'un fichier manuel", *[f"- {w}" for w in waiting], ""]
+    with open(summary, "a", encoding="utf-8") as out:
+        out.write("\n".join(lines) + "\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--catalog", type=Path, default=WEB / "catalog.json")
     parser.add_argument("--cache-dir", type=Path, default=REPO / ".cache")
     parser.add_argument("--manual-dir", type=Path, default=REPO / "manual-data",
                         help="dossier des fichiers téléchargés à la main (défaut : manual-data/)")
-    parser.add_argument("--only", nargs="+", metavar="ID", help="ne construire que ces couches (ou 'countries', 'stats', 'vendor')")
+    parser.add_argument("--only", nargs="+", metavar="ID",
+                        help="ne construire que ces couches (ou 'countries', 'history', 'stats', 'vendor')")
     parser.add_argument("--refresh", action="store_true", help="ignorer le cache et retélécharger")
     parser.add_argument("--offline", action="store_true", help="n'utiliser que le cache, aucun accès réseau")
+    parser.add_argument("--tolerant", action="store_true", help="terminer sans erreur même si des sources échouent")
     args = parser.parse_args()
 
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
@@ -98,11 +117,18 @@ def main() -> int:
     def selected(item_id: str) -> bool:
         return wanted is None or item_id in wanted
 
-    def get_path(url: str) -> Path:
-        return fetch(url, args.cache_dir, refresh=args.refresh, offline=args.offline)
+    def get_path(url: str, max_age_days: float | None = None) -> Path:
+        return fetch(url, args.cache_dir, refresh=args.refresh, offline=args.offline, max_age_days=max_age_days)
 
     def get_json(url: str):
         return json.loads(get_path(url).read_text(encoding="utf-8"))
+
+    countries_cache: list[dict] = []
+
+    def countries() -> list[dict]:
+        if not countries_cache:
+            countries_cache.extend(load_countries(catalog["countries"], get_path))
+        return countries_cache
 
     errors: list[str] = []
     waiting: list[str] = []
@@ -111,38 +137,61 @@ def main() -> int:
         try:
             size = action()
             suffix = f"{size / 1e6:6.2f} Mo" if isinstance(size, int) else ""
-            print(f"  ok    {label:<28} {suffix}")
+            print(f"  ok      {label:<28} {suffix}")
             return True
         except ManualFileMissing as exc:
             waiting.append(f"{label} : {exc}")
-            print(f"  ATTENTE {label:<26} fichier manuel absent (voir la fin)")
+            print(f"  ATTENTE {label:<28} fichier manuel absent (voir la fin)")
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{label} : {exc}")
-            print(f"  ÉCHEC {label:<28} {exc}")
+            print(f"  ÉCHEC   {label:<28} {exc}")
         return False
 
     print("Préparation des données…")
     if selected("vendor"):
-        step("maplibre " + catalog["map"]["maplibre_version"], lambda: vendor_maplibre(catalog["map"]["maplibre_version"], get_path))
+        version = catalog["map"]["maplibre_version"]
+        step(f"maplibre {version}", lambda: vendor_maplibre(version, get_path))
     if selected("countries"):
-        step("countries", lambda: build_countries(catalog["countries"], get_path))
+        step("countries", lambda: write_json(DATA / "countries.geojson", tf.feature_collection(countries())))
 
     manifest_path = DATA / "layers.json"
     manifest = read_json(manifest_path, {})
-    known = {ov["id"] for ov in catalog["overlays"]}
+    known = {ov["id"] for ov in catalog["overlays"]} | {"history"}
     manifest = {k: v for k, v in manifest.items() if k in known}  # oublie les couches retirées du catalogue
+
     for layer in catalog["overlays"]:
-        if "live" in layer or not selected(layer["id"]):
-            continue  # les couches en direct sont lues par le navigateur, rien à préparer
+        if "live" in layer or "raster" in layer or not selected(layer["id"]):
+            continue  # couches en direct et images : lues par le navigateur, rien à préparer
 
         def build(layer=layer) -> int:
-            features = read_features(layer["source"], get_path, args.manual_dir, REPO)
+            features = read_features(layer["source"], get_path, args.manual_dir, REPO, countries)
+            if not features:
+                raise ValueError("aucun objet après filtrage")
             size = write_json(DATA / f"{layer['id']}.geojson", tf.feature_collection(features))
             manifest[layer["id"]] = {"features": len(features)}
             return size
 
         step(layer["id"], build)
+
+    history = catalog.get("history")
+    if history and selected("history"):
+        done = []
+        for year in history["years"]:
+            def build_year(year=year) -> int:
+                src = {**history["source"], "url": history["source"]["url"].replace("{year}", year)}
+                features = read_features(src, get_path, args.manual_dir, REPO)
+                for f in features:  # couleur stable par entité (même pays = même couleur d'une année à l'autre)
+                    f["properties"]["c"] = tf.stable_index(f["properties"].get("NAME"), 10)
+                return write_json(DATA / "history" / f"{year}.geojson", tf.feature_collection(features))
+            if step(f"frontières {year}", build_year):
+                done.append(year)
+        if done:
+            manifest["history"] = {"years": done}
     write_json(manifest_path, manifest)
+
+    alliances = catalog["map"].get("alliances_file")
+    if alliances and selected("countries"):  # la fiche pays affiche les alliances de chaque pays
+        step("alliances", lambda: write_json(DATA / "alliances.json", read_json(REPO / alliances, {})))
 
     if selected("stats"):
         stats_path = DATA / "stats.json"
@@ -154,6 +203,13 @@ def main() -> int:
             "indicators": indicators,
         })
 
+    write_json(DATA / "report.json", {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "errors": errors,
+        "waiting": waiting,
+    })
+    write_summary(errors, waiting, manifest)
+
     if waiting:
         print(f"\n{len(waiting)} couche(s) en attente d'un fichier téléchargé à la main :")
         for w in waiting:
@@ -162,7 +218,7 @@ def main() -> int:
         print(f"\n{len(errors)} erreur(s) :")
         for e in errors:
             print("  -", e)
-        return 1
+        return 0 if args.tolerant else 1
     print("\nTerminé." + (" (couches manuelles en attente, voir ci-dessus)" if waiting else ""))
     return 0
 
