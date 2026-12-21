@@ -360,16 +360,6 @@
       "format": "decimal",
       "unit": "%",
       "attribution": "Banque mondiale"
-    },
-    {
-      "id": "refugees",
-      "title": "Réfugiés originaires du pays",
-      "group": "Société",
-      "provider": "worldbank",
-      "code": "SM.POP.REFG.OR",
-      "format": "compact",
-      "unit": "",
-      "attribution": "Banque mondiale"
     }
   ],
   "overlays": [
@@ -685,7 +675,7 @@
       "id": "conflicts",
       "title": "Violences armées depuis 2020 (UCDP)",
       "group": "Conflits",
-      "description": "Chaque événement de violence armée ayant fait au moins un mort, géolocalisé par l'université d'Uppsala. Données annuelles (1989–2025) + événements récents de 2026.",
+      "description": "Événements de violence armée ayant fait au moins un mort (université d'Uppsala), regroupés par carrés d'environ 10 km. Données annuelles jusqu'en 2025, plus les événements récents de 2026.",
       "source": {
         "urls": [
           "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
@@ -713,7 +703,27 @@
           "conflict_name",
           "country"
         ],
-        "precision": 3
+        "precision": 3,
+        "aggregate": {
+          "grid": 0.1,
+          "by": [
+            "type_of_violence"
+          ],
+          "sum": [
+            "best"
+          ],
+          "count": "events",
+          "min": [
+            "year"
+          ],
+          "max": [
+            "year"
+          ],
+          "first": [
+            "conflict_name",
+            "country"
+          ]
+        }
       },
       "style": {
         "type": "heatmap",
@@ -741,16 +751,6 @@
             "prop": "country"
           },
           {
-            "label": "Année",
-            "prop": "year",
-            "format": "year"
-          },
-          {
-            "label": "Morts (estimation)",
-            "prop": "best",
-            "format": "integer"
-          },
-          {
             "label": "Type",
             "prop": "type_of_violence",
             "values": {
@@ -758,6 +758,26 @@
               "2": "Entre groupes armés",
               "3": "Contre des civils"
             }
+          },
+          {
+            "label": "Événements",
+            "prop": "events",
+            "format": "integer"
+          },
+          {
+            "label": "Morts (estimation)",
+            "prop": "best",
+            "format": "integer"
+          },
+          {
+            "label": "Depuis",
+            "prop": "year_min",
+            "format": "year"
+          },
+          {
+            "label": "Jusqu'à",
+            "prop": "year_max",
+            "format": "year"
           }
         ]
       },
@@ -1168,7 +1188,7 @@
           "osm"
         ],
         "precision": 3,
-        "simplify": 0.003
+        "simplify": 0.005
       },
       "style": {
         "type": "line",
@@ -1211,7 +1231,7 @@
           "osm"
         ],
         "precision": 3,
-        "simplify": 0.003
+        "simplify": 0.005
       },
       "style": {
         "type": "line",
@@ -1834,7 +1854,7 @@
           "osm"
         ],
         "precision": 3,
-        "simplify": 0.003
+        "simplify": 0.008
       },
       "style": {
         "type": "line",

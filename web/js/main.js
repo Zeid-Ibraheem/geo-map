@@ -151,7 +151,7 @@ async function start() {
   async function loadStatic(ov) {
     panel?.setStatus(ov.id, "loading");
     try {
-      const geojson = await fetchJson(`data/${ov.id}.geojson`);
+      const geojson = await fetchJson(`data/${ov.id}.json`);
       map.getSource(ov.id).setData(geojson);
       loaded.get(ov.id).bbox = bboxOf(geojson);
       searchEntries.set(ov.id, indexFeatures(ov, geojson));
@@ -246,7 +246,7 @@ async function start() {
     panel?.setLayer("history", true);
     refresh();
     try {
-      if (!historyCache.has(year)) historyCache.set(year, await fetchJson(`data/history/${year}.geojson`));
+      if (!historyCache.has(year)) historyCache.set(year, await fetchJson(`data/history/${year}.json`));
       if (state.history === year) map.getSource("history").setData(historyCache.get(year));
     } catch {
       toast(`Frontières de ${yearLabel(year)} : chargement impossible`, "error");

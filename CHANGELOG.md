@@ -22,7 +22,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 - Interface refaite : barre du haut, panneau à interrupteurs, fonds en vignettes, légende repliable, version téléphone.
 - Les couches ne se chargent qu'au moment où on les active : ouverture bien plus rapide.
 
+### Corrigé
+- OpenStreetMap : deux serveurs de secours et des requêtes plus légères, car le serveur principal refusait les requêtes mondiales (erreurs 502 et 504).
+- Violences armées : événements regroupés par carrés d'environ 10 km (30 Mo → quelques Mo), avec le nombre d'événements, de morts et les années.
+- Données servies en `.json`, que GitHub Pages compresse.
+- Le cache des téléchargements est gardé même quand la publication échoue.
+
 ### Retiré
+- Indicateur « réfugiés par pays d'origine » : archivé par la Banque mondiale.
 - Services systemd du dossier `deploy/` : le site est publié par GitHub Pages.
 
 ## [0.2.0] - 2026-11-25

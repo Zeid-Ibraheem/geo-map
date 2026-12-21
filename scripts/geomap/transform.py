@@ -73,6 +73,53 @@ def points_from_records(records: Iterable[dict], lat: str, lon: str, numeric: li
     return features
 
 
+def aggregate_points(features: Iterable[Feature], spec: dict) -> list[Feature]:
+    """Regroupe des points proches en un seul, par carré de grille (en degrés).
+
+    spec : grid (taille du carré), by (propriétés qui séparent les groupes),
+    sum (additionnées), count (nom du compteur), min / max (gardent l'extrême,
+    suffixes _min / _max), first (première valeur rencontrée).
+    """
+    grid = spec["grid"]
+    groups: dict[tuple, dict] = {}
+    for f in features:
+        geom = f.get("geometry") or {}
+        if geom.get("type") != "Point":
+            continue
+        x, y = geom["coordinates"][:2]
+        p = f.get("properties") or {}
+        key = (math.floor(x / grid), math.floor(y / grid), *(p.get(k) for k in spec.get("by", [])))
+        g = groups.get(key)
+        if g is None:
+            g = groups[key] = {"n": 0, "sx": 0.0, "sy": 0.0, "props": {k: p.get(k) for k in spec.get("by", [])}}
+            for k in spec.get("sum", []):
+                g["props"][k] = 0
+            for k in spec.get("first", []):
+                g["props"][k] = p.get(k)
+        g["n"] += 1
+        g["sx"] += x
+        g["sy"] += y
+        props = g["props"]
+        for k in spec.get("sum", []):
+            props[k] += p.get(k) or 0
+        for k in spec.get("min", []):
+            if p.get(k) is not None and (props.get(f"{k}_min") is None or p[k] < props[f"{k}_min"]):
+                props[f"{k}_min"] = p[k]
+        for k in spec.get("max", []):
+            if p.get(k) is not None and (props.get(f"{k}_max") is None or p[k] > props[f"{k}_max"]):
+                props[f"{k}_max"] = p[k]
+    out = []
+    for g in groups.values():
+        if spec.get("count"):
+            g["props"][spec["count"]] = g["n"]
+        out.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [g["sx"] / g["n"], g["sy"] / g["n"]]},  # centre des événements
+            "properties": g["props"],
+        })
+    return out
+
+
 # ---------- géométrie ----------
 
 def _perp_dist(p, a, b) -> float:

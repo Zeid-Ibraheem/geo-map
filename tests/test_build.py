@@ -139,6 +139,37 @@ class NewSourceTests(unittest.TestCase):
         self.assertEqual(len(data["alliances"]["otan"]["members"]), 32)
         self.assertEqual(len(data["alliances"]["ue"]["members"]), 27)
 
+    def test_overpass_fallback_server(self):
+        import json
+        from geomap.sources import OVERPASS_ENDPOINTS
+        content = self.tmp / "op2.json"
+        content.write_text(json.dumps({"elements": [{"type": "node", "id": 9, "lat": 1, "lon": 2, "tags": {"name": "Base"}}]}))
+        tried = []
+
+        def get_path(url, **_):
+            tried.append(url.split("?")[0])
+            if url.startswith(OVERPASS_ENDPOINTS[0]):
+                raise OSError("HTTP Error 504: Gateway Timeout")
+            return content
+
+        feats = read_features({"overpass": "nwr[x];"}, get_path, self.tmp, REPO)
+        self.assertEqual(feats[0]["properties"]["name"], "Base")
+        self.assertEqual(tried, OVERPASS_ENDPOINTS[:2])
+
+    def test_aggregate_points(self):
+        pts = [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.21, 33.51]}, "properties": {"year": 2021, "best": 3, "type_of_violence": 1, "country": "Syrie"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.25, 33.55]}, "properties": {"year": 2024, "best": 7, "type_of_violence": 1, "country": "Syrie"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.22, 33.52]}, "properties": {"year": 2023, "best": 1, "type_of_violence": 3, "country": "Syrie"}},
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [37.9, 33.5]}, "properties": {"year": 2022, "best": 2, "type_of_violence": 1, "country": "Syrie"}},
+        ]
+        spec = {"grid": 0.1, "by": ["type_of_violence"], "sum": ["best"], "count": "events", "min": ["year"], "max": ["year"], "first": ["country"]}
+        out = tf.aggregate_points(pts, spec)
+        self.assertEqual(len(out), 3)
+        cell = next(f for f in out if f["properties"]["events"] == 2)
+        self.assertEqual(cell["properties"], {"type_of_violence": 1, "best": 10, "country": "Syrie", "year_min": 2021, "year_max": 2024, "events": 2})
+        self.assertAlmostEqual(cell["geometry"]["coordinates"][0], 36.23)
+
     def test_stable_index(self):
         self.assertEqual(tf.stable_index("France", 10), tf.stable_index("France", 10))
         self.assertTrue(0 <= tf.stable_index("Empire ottoman", 10) < 10)

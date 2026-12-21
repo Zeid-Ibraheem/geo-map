@@ -24,18 +24,36 @@ from urllib.parse import quote
 
 from . import transform as tf
 
-OVERPASS_URL = "https://overpass-api.de/api/interpreter?data="
+# serveur principal puis serveurs de secours (liste publique du wiki OpenStreetMap)
+OVERPASS_ENDPOINTS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
 
 
 class ManualFileMissing(RuntimeError):
     """Le fichier à télécharger à la main n'est pas encore là."""
 
 
-def overpass_url(query: str, geometry: str = "point") -> str:
+def overpass_url(query: str, geometry: str = "point", endpoint: str = OVERPASS_ENDPOINTS[0]) -> str:
     """Requête complète encodée dans l'URL : centres des objets (points) ou tracés (lignes)."""
     body = " ".join(query.split())
     output = "out tags geom qt;" if geometry == "line" else "out tags center qt;"
-    return OVERPASS_URL + quote(f"[out:json][timeout:900][maxsize:1073741824];({body});{output}")
+    # délai et mémoire modérés : un serveur chargé refuse d'emblée les requêtes trop gourmandes
+    return f"{endpoint}?data=" + quote(f"[out:json][timeout:600][maxsize:536870912];({body});{output}")
+
+
+def _overpass_content(src: dict, get_path) -> bytes:
+    """Essaie chaque serveur Overpass jusqu'à ce que l'un réponde."""
+    errors = []
+    for endpoint in OVERPASS_ENDPOINTS:
+        url = overpass_url(src["overpass"], src.get("geometry", "point"), endpoint)
+        try:
+            return get_path(url, max_age_days=src.get("max_age_days")).read_bytes()
+        except Exception as exc:  # noqa: BLE001 — serveur suivant
+            errors.append(f"{endpoint.split('/')[2]} : {exc}")
+    raise RuntimeError(" ; ".join(errors))
 
 
 def _zip_member(content: bytes, member_glob: str) -> bytes:
@@ -113,13 +131,14 @@ def read_features(src: dict, get_path: Callable[..., Path], manual_dir: Path, re
         contents = [_find_manual(manual_dir, src["manual"])]
     elif "path" in src:
         contents = [(repo_root / src["path"]).read_bytes()]
+    elif "overpass" in src:
+        contents = [_overpass_content(src, get_path)]
     else:
-        if "overpass" in src:
-            urls = [overpass_url(src["overpass"], src.get("geometry", "point"))]
-        else:
-            urls = src.get("urls") or [src["url"]]
+        urls = src.get("urls") or [src["url"]]
         contents = [get_path(u, max_age_days=src.get("max_age_days")).read_bytes() for u in urls]
     features = [f for content in contents for f in _parse(content, src)]
     features = tf.apply_filters(features, src.get("filters"))
     features = tf.select_props(features, src.get("props"))
+    if "aggregate" in src:
+        features = tf.aggregate_points(features, src["aggregate"])
     return tf.transform_features(features, precision=src.get("precision"), simplify=src.get("simplify"))

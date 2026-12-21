@@ -2,9 +2,9 @@
 """Prépare les données de la carte à partir de web/catalog.json.
 
 Télécharge chaque source (avec cache), la filtre et l'allège, puis écrit dans web/data/ :
-  countries.geojson         contours des pays (codes ISO, nom)
-  <id>.geojson              une couche par fichier
-  history/<année>.geojson   frontières historiques
+  countries.json            contours des pays (codes ISO, nom)
+  <id>.json                 une couche par fichier
+  history/<année>.json      frontières historiques
   layers.json               couches prêtes (la page n'affiche que celles-ci)
   stats.json                indicateurs par pays (PIB, dette, ogives…)
   report.json               ce qui a échoué ou attend un fichier manuel
@@ -152,7 +152,7 @@ def main() -> int:
         version = catalog["map"]["maplibre_version"]
         step(f"maplibre {version}", lambda: vendor_maplibre(version, get_path))
     if selected("countries"):
-        step("countries", lambda: write_json(DATA / "countries.geojson", tf.feature_collection(countries())))
+        step("countries", lambda: write_json(DATA / "countries.json", tf.feature_collection(countries())))
 
     manifest_path = DATA / "layers.json"
     manifest = read_json(manifest_path, {})
@@ -167,7 +167,7 @@ def main() -> int:
             features = read_features(layer["source"], get_path, args.manual_dir, REPO, countries)
             if not features:
                 raise ValueError("aucun objet après filtrage")
-            size = write_json(DATA / f"{layer['id']}.geojson", tf.feature_collection(features))
+            size = write_json(DATA / f"{layer['id']}.json", tf.feature_collection(features))
             manifest[layer["id"]] = {"features": len(features)}
             return size
 
@@ -182,7 +182,7 @@ def main() -> int:
                 features = read_features(src, get_path, args.manual_dir, REPO)
                 for f in features:  # couleur stable par entité (même pays = même couleur d'une année à l'autre)
                     f["properties"]["c"] = tf.stable_index(f["properties"].get("NAME"), 10)
-                return write_json(DATA / "history" / f"{year}.geojson", tf.feature_collection(features))
+                return write_json(DATA / "history" / f"{year}.json", tf.feature_collection(features))
             if step(f"frontières {year}", build_year):
                 done.append(year)
         if done:

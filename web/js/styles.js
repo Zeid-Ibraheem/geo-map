@@ -108,7 +108,7 @@ function ownBaseLayers(catalog) {
 
 function ownSources(catalog, date) {
   const sources = {
-    countries: { type: "geojson", data: "data/countries.geojson", promoteId: "iso3", attribution: catalog.countries.attribution },
+    countries: { type: "geojson", data: "data/countries.json", promoteId: "iso3", attribution: catalog.countries.attribution },
   };
   for (const b of catalog.bases) {
     if (b.tiles) {
