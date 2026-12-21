@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-21
+
 ### Ajouté
 - Publication automatique sur GitHub Pages à chaque version, et rafraîchissement des données chaque lundi.
 - Barre du haut : recherche de lieux (Photon) et d'objets affichés (bases, centrales…), 9 vues toutes prêtes (Conflits, Armée, Énergie, Mers, Économie, Alliances, Histoire, Vue du ciel…), menu « Ouvrir dans… » vers 19 autres cartes centrées au même endroit, bouton « Partager ».
