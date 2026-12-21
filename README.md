@@ -81,7 +81,7 @@ tools/release.sh patch|minor|major
 git push --follow-tags origin main
 ```
 
-L'étiquette déclenche la construction des données et la publication sur GitHub Pages. Après un clone : `scripts/install-hooks.sh` active les verrous anti-fuite ([docs/SECURITY.md](docs/SECURITY.md)).
+L'étiquette déclenche la construction des données et la publication sur GitHub Pages. Une seule fois, avant la première publication : dans les réglages du dépôt, **Settings → Pages → Source : GitHub Actions**. Après un clone : `scripts/install-hooks.sh` active les verrous anti-fuite ([docs/SECURITY.md](docs/SECURITY.md)).
 
 ## Tests
 
