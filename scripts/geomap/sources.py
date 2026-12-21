@@ -50,10 +50,28 @@ def _overpass_content(src: dict, get_path) -> bytes:
     for endpoint in OVERPASS_ENDPOINTS:
         url = overpass_url(src["overpass"], src.get("geometry", "point"), endpoint)
         try:
-            return get_path(url, max_age_days=src.get("max_age_days")).read_bytes()
+            path = get_path(url, max_age_days=src.get("max_age_days"))
+            content = path.read_bytes()
+            problem = _overpass_problem(content)
+            if problem:
+                path.unlink(missing_ok=True)  # réponse inutilisable : ne pas la garder en cache
+                raise ValueError(problem)
+            return content
         except Exception as exc:  # noqa: BLE001 — serveur suivant
             errors.append(f"{endpoint.split('/')[2]} : {exc}")
     raise RuntimeError(" ; ".join(errors))
+
+
+def _overpass_problem(content: bytes) -> str | None:
+    """Un serveur surchargé peut répondre « 200 » avec une page d'erreur ou un résultat coupé."""
+    try:
+        payload = json.loads(content)
+    except ValueError:
+        return f"réponse qui n'est pas du JSON ({content[:60]!r})"
+    remark = payload.get("remark") or ""
+    if "error" in remark.lower():
+        return f"résultat incomplet : {remark[:120]}"
+    return None
 
 
 def _zip_member(content: bytes, member_glob: str) -> bytes:

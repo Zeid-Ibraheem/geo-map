@@ -156,6 +156,21 @@ class NewSourceTests(unittest.TestCase):
         self.assertEqual(feats[0]["properties"]["name"], "Base")
         self.assertEqual(tried, OVERPASS_ENDPOINTS[:2])
 
+    def test_overpass_bad_answer_goes_to_next_server(self):
+        import json
+        from geomap.sources import OVERPASS_ENDPOINTS
+        html = self.tmp / "busy.html"
+        html.write_text("<html>Server busy</html>")
+        partial = self.tmp / "partial.json"
+        partial.write_text(json.dumps({"elements": [], "remark": "runtime error: Query timed out in \"query\" at line 1"}))
+        good = self.tmp / "good.json"
+        good.write_text(json.dumps({"elements": [{"type": "node", "id": 1, "lat": 1, "lon": 2, "tags": {"name": "Base"}}]}))
+        answers = dict(zip(OVERPASS_ENDPOINTS, [html, partial, good]))
+        feats = read_features({"overpass": "nwr[x];"}, lambda url, **_: answers[url.split("?")[0]], self.tmp, REPO)
+        self.assertEqual(feats[0]["properties"]["name"], "Base")
+        self.assertFalse(html.exists())  # la mauvaise réponse est retirée du cache
+        self.assertFalse(partial.exists())
+
     def test_aggregate_points(self):
         pts = [
             {"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.21, 33.51]}, "properties": {"year": 2021, "best": 3, "type_of_violence": 1, "country": "Syrie"}},
