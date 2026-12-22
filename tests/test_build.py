@@ -210,6 +210,16 @@ class FetchTests(unittest.TestCase):
             fetch_mod._download = original
 
 
+class RepoTests(unittest.TestCase):
+    def test_scripts_are_executable(self):
+        # un script commité sans droit d'exécution donne « Permission denied » chez l'utilisateur
+        import os
+        scripts = [*REPO.glob("tools/*.sh"), *REPO.glob("scripts/hooks/*"), REPO / "scripts/install-hooks.sh"]
+        self.assertTrue(scripts)
+        for path in scripts:
+            self.assertTrue(os.access(path, os.X_OK), f"{path.relative_to(REPO)} n'est pas exécutable")
+
+
 class IndicatorTests(unittest.TestCase):
     def test_worldbank(self):
         payload = [{"page": 1}, [
