@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 
 ## [Non publié]
 
+## [0.3.1] - 2026-12-22
+
 ### Corrigé
 - OpenStreetMap : une réponse qui n'est pas du JSON, ou un résultat coupé par le serveur, passe au serveur suivant au lieu de faire échouer la couche (bases militaires, plateformes en mer).
 
