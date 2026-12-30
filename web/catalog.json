@@ -2915,6 +2915,7 @@
       "id": "ensemble",
       "title": "Vue d'ensemble",
       "layers": [
+        "sea_names",
         "capitals",
         "chokepoints",
         "disputed"
@@ -2927,6 +2928,7 @@
       "title": "Conflits",
       "layers": [
         "conflicts",
+        "ukraine_occupied",
         "disputed",
         "fires",
         "mil_aircraft"
@@ -2960,7 +2962,8 @@
         "oil_pipelines_osm",
         "gas_pipelines_osm",
         "lng_terminals",
-        "chokepoints"
+        "chokepoints",
+        "subsea_power"
       ],
       "indicator": "oil_rents",
       "base": "plan"
@@ -2969,12 +2972,13 @@
       "id": "mers",
       "title": "Mers",
       "layers": [
+        "sea_names",
+        "shipping_lanes",
         "chokepoints",
         "ports",
-        "maritime",
         "eez",
         "naval_bases",
-        "platforms"
+        "subsea_cables"
       ],
       "indicator": null,
       "base": "relief"
@@ -2986,6 +2990,17 @@
         "capitals"
       ],
       "indicator": "gdp_pc",
+      "base": "plan"
+    },
+    {
+      "id": "ressources",
+      "title": "Ressources",
+      "layers": [
+        "sea_names",
+        "chokepoints",
+        "shipping_lanes"
+      ],
+      "indicator": "rare_earths",
       "base": "plan"
     },
     {
