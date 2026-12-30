@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 
 ## [Non publié]
 
+## [0.4.0] - 2026-12-30
+
 ### Ajouté
 - Noms des mers et des océans en français, affichés par défaut : océans, mers, golfes, baies et détroits, les plus petits apparaissant quand on zoome.
 - Montagnes, déserts et grandes régions (Himalaya, Sahara, Sahel, plateau tibétain…).
