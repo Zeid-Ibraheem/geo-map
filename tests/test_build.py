@@ -185,6 +185,33 @@ class NewSourceTests(unittest.TestCase):
         self.assertEqual(cell["properties"], {"type_of_violence": 1, "best": 10, "country": "Syrie", "year_min": 2021, "year_max": 2024, "events": 2})
         self.assertAlmostEqual(cell["geometry"]["coordinates"][0], 36.23)
 
+    def test_label_point_stays_inside_a_crescent(self):
+        # mer en « C » : son centre géométrique tombe dehors (sur la « terre »), pas le point d'étiquette
+        ring = [[0, 0], [10, 0], [10, 2], [2, 2], [2, 8], [10, 8], [10, 10], [0, 10], [0, 0]]
+        feats = tf.label_points([{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [ring]}, "properties": {"name": "Mer"}}])
+        x, y = feats[0]["geometry"]["coordinates"]
+        self.assertTrue(0 < x < 2 and 0 < y < 10, (x, y))
+        self.assertEqual(feats[0]["properties"], {"name": "Mer"})
+
+    def test_label_point_uses_largest_part(self):
+        small = [[[50, 50], [51, 50], [51, 51], [50, 51], [50, 50]]]
+        big = [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]]
+        feats = tf.label_points([{"type": "Feature", "geometry": {"type": "MultiPolygon", "coordinates": [small, big]}, "properties": {}}])
+        x, y = feats[0]["geometry"]["coordinates"]
+        self.assertAlmostEqual(x, 5, delta=0.2)
+        self.assertAlmostEqual(y, 5, delta=0.2)
+
+    def test_label_source_with_capitalize(self):
+        import json
+        gj = self.tmp / "mers.geojson"
+        ring = [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]
+        gj.write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [ring]}, "properties": {"name_fr": "mer Noire", "x": 1}}]}))
+        src = {"url": "x", "props": ["name_fr"], "capitalize": ["name_fr"], "label_points": True, "precision": 1}
+        feats = read_features(src, lambda url, **_: gj, self.tmp, REPO)
+        self.assertEqual(feats[0]["properties"], {"name_fr": "Mer Noire"})
+        self.assertEqual(feats[0]["geometry"], {"type": "Point", "coordinates": [2.0, 2.0]})
+
     def test_stable_index(self):
         self.assertEqual(tf.stable_index("France", 10), tf.stable_index("France", 10))
         self.assertTrue(0 <= tf.stable_index("Empire ottoman", 10) < 10)

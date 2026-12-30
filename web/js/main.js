@@ -11,7 +11,7 @@ import { buildPanel } from "./panel.js";
 import { bindSearch, indexFeatures } from "./search.js";
 import { buildHash, parseHash, yesterdayUtc } from "./state.js";
 import {
-  LAYER, RANK, clickableLayerId, composeStyle, datedTiles, historyLayers, labelFont,
+  LAYER, RANK, clickableLayerId, composeStyle, datedTiles, glyphUrl, historyLayers, labelFont,
   opacityProperty, overlayLayers, overlaySource,
 } from "./styles.js";
 import { renderTimebar, yearLabel } from "./timebar.js";
@@ -36,6 +36,23 @@ function toast(message, kind = "info", ms = 4500) {
   el.textContent = message;
   $("#toasts").append(el);
   setTimeout(() => el.remove(), ms);
+}
+
+/**
+ * Polices des noms : la police normale du fond, plus celles du catalogue (italique…)
+ * si le serveur de polices les a. Sinon, on garde la police normale.
+ */
+async function availableFonts(glyphs, wanted, regular) {
+  const fonts = { regular };
+  await Promise.all(Object.entries(wanted ?? {}).map(async ([kind, name]) => {
+    try {
+      const response = glyphs ? await fetch(glyphUrl(glyphs, name)) : null;
+      fonts[kind] = response?.ok ? [name] : regular;
+    } catch {
+      fonts[kind] = regular;
+    }
+  }));
+  return fonts;
 }
 
 function popupHtml(title, rows) {
@@ -126,6 +143,7 @@ async function start() {
   });
   await new Promise((resolve) => map.once("load", resolve));
   const font = labelFont(map.getStyle(), catalog.map.fallback_font);
+  const fonts = await availableFonts(map.getStyle().glyphs, catalog.map.fonts, font);
 
   // ---------- empilement des couches ajoutées à la demande ----------
   const stack = []; // [{id, rank}] du bas vers le haut
@@ -206,7 +224,7 @@ async function start() {
   function ensureOverlay(ov) {
     if (loaded.has(ov.id)) return;
     map.addSource(ov.id, overlaySource(ov, state.date));
-    const layers = overlayLayers({ ...ov, visible: false });
+    const layers = overlayLayers({ ...ov, visible: false }, fonts);
     for (const layer of layers) addLayerAt(layer, RANK[ov.style.type]);
     loaded.set(ov.id, { layerIds: layers.map((l) => l.id), bbox: null });
     if (!ov.live && !ov.raster) loadStatic(ov);
@@ -393,7 +411,7 @@ async function start() {
       for (const layerId of ids) {
         const layer = map.getLayer(layerId);
         if (!layer) continue;
-        const prop = opacityProperty(layer.type);
+        const prop = opacityProperty(layer.type, overlays.get(id)?.style.type);
         if (prop) map.setPaintProperty(layerId, prop, id === "history" ? 0.42 * value : value);
       }
     },

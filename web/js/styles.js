@@ -20,8 +20,8 @@ export const LAYER = {
   historyLabel: "history-label",
 };
 
-// ordre d'empilement : images < densités < frontières historiques < surfaces < lignes < cercles < icônes
-export const RANK = { raster: 0, heatmap: 1, history: 1.5, fill: 2, line: 3, circle: 4, icon: 5 };
+// ordre d'empilement : images < densités < frontières historiques < surfaces < lignes < cercles < icônes < noms
+export const RANK = { raster: 0, heatmap: 1, history: 1.5, fill: 2, line: 3, circle: 4, icon: 5, label: 6 };
 
 // ---------- expressions ----------
 
@@ -32,9 +32,12 @@ function matchOn(color, valueOf) {
   return expr;
 }
 
-export function colorExpression(color) {
-  return typeof color === "string" ? color : matchOn(color, (c) => c);
+/** Valeur fixe, ou valeur qui dépend d'une propriété : {by, values, default}. */
+export function valueExpression(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? matchOn(value, (v) => v) : value;
 }
+
+export const colorExpression = valueExpression;
 
 export function iconImageExpression(shape, color) {
   return typeof color === "string" ? iconId(shape, color) : matchOn(color, (c) => iconId(shape, c));
@@ -62,6 +65,44 @@ export function iconSizeExpression(style) {
   }
   const at = (k) => (typeof factor === "number" ? factor * k : ["*", k, factor]);
   return ["interpolate", ["linear"], ["zoom"], 1, at(0.45), 5, at(0.75), 10, at(1)];
+}
+
+/** Adresse d'un morceau de police (pour vérifier qu'elle existe sur le serveur). */
+export function glyphUrl(glyphs, font) {
+  return glyphs.replace("{fontstack}", encodeURIComponent(font)).replace("{range}", "0-255");
+}
+
+/** Noms écrits sur la carte (mers, montagnes) : taille, espacement, zoom d'apparition. */
+function labelLayer(overlay, base, fonts) {
+  const s = overlay.style;
+  const size = valueExpression(s.size ?? 12);
+  const scaled = (k) => (typeof size === "number" ? size * k : ["*", k, size]);
+  const filter = ["all"];
+  if (s.min_zoom_prop) filter.push([">=", ["zoom"], ["to-number", ["get", s.min_zoom_prop], 0]]);
+  if (s.max_zoom_prop) filter.push(["<", ["zoom"], ["to-number", ["get", s.max_zoom_prop], 24]]);
+  return {
+    ...base,
+    id: LAYER.overlay(overlay.id),
+    type: "symbol",
+    ...(filter.length > 1 ? { filter } : {}),
+    layout: {
+      ...base.layout,
+      "text-field": ["coalesce", ...s.text.map((k) => ["get", k])],
+      "text-font": fonts?.[s.font ?? "regular"] ?? fonts?.regular ?? ["Open Sans Semibold"],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 1, scaled(0.85), 6, scaled(1.2)],
+      "text-letter-spacing": valueExpression(s.letter_spacing ?? 0.05),
+      "text-transform": valueExpression(s.transform ?? "none"),
+      "text-max-width": s.max_width ?? 7,
+      // les plus grands (qui apparaissent tôt) gagnent quand deux noms se chevauchent
+      ...(s.min_zoom_prop ? { "symbol-sort-key": ["to-number", ["get", s.min_zoom_prop], 0] } : {}),
+    },
+    paint: {
+      "text-color": colorExpression(s.color ?? "#ffffff"),
+      "text-halo-color": s.halo ?? "rgba(8,10,14,0.85)",
+      "text-halo-width": 1.3,
+      "text-opacity": s.opacity ?? 0.95,
+    },
+  };
 }
 
 /** Remplace {date} dans les adresses d'images datées (NASA). */
@@ -190,8 +231,11 @@ export function overlaySource(overlay, date) {
   };
 }
 
-/** Couches MapLibre d'un élément du catalogue. */
-export function overlayLayers(overlay) {
+/**
+ * Couches MapLibre d'un élément du catalogue.
+ * fonts : polices disponibles pour les noms ({regular, italic}), voir main.js.
+ */
+export function overlayLayers(overlay, fonts) {
   const s = overlay.style;
   const visibility = overlay.visible ? "visible" : "none";
   const base = { source: overlay.id, layout: { visibility } };
@@ -199,6 +243,7 @@ export function overlayLayers(overlay) {
   if (s.type === "raster") {
     return [{ ...base, id: LAYER.overlay(overlay.id), type: "raster", paint: { "raster-opacity": s.opacity ?? 0.9 } }];
   }
+  if (s.type === "label") return [labelLayer(overlay, base, fonts)];
   if (s.type === "icon") {
     const layout = {
       visibility,
@@ -264,7 +309,7 @@ export function overlayLayers(overlay) {
     ];
   }
   if (s.type === "line") {
-    const paint = { "line-color": color, "line-width": s.width ?? 1.2, "line-opacity": s.opacity ?? 1 };
+    const paint = { "line-color": color, "line-width": valueExpression(s.width ?? 1.2), "line-opacity": s.opacity ?? 1 };
     if (s.dash) paint["line-dasharray"] = s.dash;
     return [{ ...base, id: LAYER.overlay(overlay.id), type: "line", paint }];
   }
@@ -278,7 +323,8 @@ export function overlayLayers(overlay) {
 }
 
 /** Propriété d'opacité de chaque type de couche (réglage du panneau). */
-export function opacityProperty(layerType) {
+export function opacityProperty(layerType, styleType) {
+  if (styleType === "label") return "text-opacity";
   return {
     raster: "raster-opacity",
     heatmap: "heatmap-opacity",
@@ -319,5 +365,7 @@ export function legendEntries(overlay) {
   const entry = (color, label) => ({ type: s.type, icon: s.icon, color, label, dash: !!s.dash });
   if (!s.color || typeof s.color === "string") return [entry(s.color ?? "#ffffff", overlay.title)];
   const labels = overlay.legend ?? {};
-  return Object.entries(s.color.values).map(([value, color]) => entry(color, labels[value] ?? value));
+  const entries = Object.entries(s.color.values).map(([value, color]) => entry(color, labels[value] ?? value));
+  if (labels.default && !Object.values(s.color.values).includes(s.color.default)) entries.push(entry(s.color.default, labels.default));
+  return entries;
 }

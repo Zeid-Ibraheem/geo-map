@@ -9,6 +9,8 @@ Où sont les données :
 
 Formats : "geojson" (défaut), "json-points", "csv-points" (colonnes lat/lon), "overpass".
 "zip_member" : le contenu téléchargé est un .zip, on y prend le fichier qui correspond.
+"label_points" : les polygones deviennent un point au cœur de chacun (pour écrire leur nom).
+"capitalize" : propriétés dont la première lettre passe en majuscule (« mer Noire » → « Mer Noire »).
 """
 
 from __future__ import annotations
@@ -141,6 +143,15 @@ def alliance_features(src: dict, repo_root: Path, countries: list[dict]) -> list
     ]
 
 
+def _capitalize(features: list[dict], keys: list[str]) -> list[dict]:
+    for f in features:
+        for k in keys:
+            v = f["properties"].get(k)
+            if isinstance(v, str) and v:
+                f["properties"][k] = v[0].upper() + v[1:]
+    return features
+
+
 def read_features(src: dict, get_path: Callable[..., Path], manual_dir: Path, repo_root: Path,
                   countries: Callable[[], list[dict]] | None = None) -> list[dict]:
     if "alliance" in src:
@@ -157,6 +168,10 @@ def read_features(src: dict, get_path: Callable[..., Path], manual_dir: Path, re
     features = [f for content in contents for f in _parse(content, src)]
     features = tf.apply_filters(features, src.get("filters"))
     features = tf.select_props(features, src.get("props"))
+    if src.get("capitalize"):
+        features = _capitalize(features, src["capitalize"])
     if "aggregate" in src:
         features = tf.aggregate_points(features, src["aggregate"])
+    if src.get("label_points"):
+        features = tf.label_points(features)
     return tf.transform_features(features, precision=src.get("precision"), simplify=src.get("simplify"))

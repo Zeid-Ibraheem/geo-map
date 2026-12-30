@@ -8,6 +8,7 @@ import { yearLabel } from "./timebar.js";
 /** Pastille HTML : icône, trait, surface ou rond selon le type de couche. */
 export function swatchHtml({ type, icon, color, dash }) {
   if (type === "icon") return `<img class="swatch-icon" alt="" src="${iconDataUrl(icon, color)}">`;
+  if (type === "label") return `<span class="swatch-text" style="--c:${color}">Aa</span>`;
   const cls = type === "line" ? (dash ? "swatch-line dashed" : "swatch-line") : type === "fill" || type === "raster" ? "swatch-fill" : "swatch-circle";
   return `<span class="swatch ${cls}" style="--c:${color}"></span>`;
 }

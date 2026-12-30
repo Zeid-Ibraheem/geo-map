@@ -12,8 +12,8 @@ import { adsbToGeojson, distanceKm, liveUrl } from "../web/js/live.js";
 import { indexFeatures, parsePhoton, searchIndex } from "../web/js/search.js";
 import { buildHash, parseHash, shiftDate, yesterdayUtc } from "../web/js/state.js";
 import {
-  RANK, clickableLayerId, colorExpression, colorsOf, composeStyle, datedTiles, historyLayers,
-  iconImageExpression, iconSizeExpression, legendEntries, overlayLayers, overlaySource, radiusExpression,
+  RANK, clickableLayerId, colorExpression, colorsOf, composeStyle, datedTiles, glyphUrl, historyLayers,
+  iconImageExpression, iconSizeExpression, legendEntries, opacityProperty, overlayLayers, overlaySource, radiusExpression,
 } from "../web/js/styles.js";
 import { yearLabel } from "../web/js/timebar.js";
 
@@ -150,6 +150,7 @@ test("catalogue : identifiants uniques, sources, icônes, vues", () => {
   assert.equal(new Set(layerIds).size, layerIds.length);
   for (const o of catalog.overlays) {
     assert.ok(o.live || o.raster || o.source?.url || o.source?.urls || o.source?.manual || o.source?.path || o.source?.overpass || o.source?.alliance, `${o.id} sans source`);
+    if (o.style.type === "label") assert.ok(o.style.text?.length && !o.popup, `${o.id} : nom sans texte, ou cliquable`);
     assert.ok(catalog.groups.includes(o.group), `${o.id} : groupe ${o.group} inconnu`);
     if (o.style.type === "icon") for (const c of colorsOf(o.style.color)) assert.ok(parseIconId(`icon:${o.style.icon}:${c}`), `${o.id} : icône ${o.style.icon} ${c}`);
     if (o.source?.alliance) assert.ok(alliances.alliances[o.source.alliance], o.id);
@@ -162,6 +163,27 @@ test("catalogue : identifiants uniques, sources, icônes, vues", () => {
   }
   assert.ok(catalog.history.years.includes(catalog.history.default));
   assert.equal(new Set(catalog.indicators.map((i) => i.id)).size, catalog.indicators.length);
+});
+
+test("noms des mers : texte en français, zoom d'apparition, police choisie", () => {
+  const seas = catalog.overlays.find((o) => o.id === "sea_names");
+  const fonts = { regular: ["Noto Sans Regular"], italic: ["Noto Sans Italic"] };
+  const [layer] = overlayLayers(seas, fonts);
+  assert.equal(layer.type, "symbol");
+  assert.deepEqual(layer.layout["text-field"], ["coalesce", ["get", "name_fr"], ["get", "name"]]);
+  assert.deepEqual(layer.layout["text-font"], ["Noto Sans Italic"]);
+  assert.deepEqual(layer.filter[1], [">=", ["zoom"], ["to-number", ["get", "min_label"], 0]]);
+  assert.equal(layer.layout["text-transform"][0], "match");
+  assert.equal(layer.layout["text-size"][2][0], "zoom");
+  assert.ok(RANK.label > RANK.icon);
+  assert.equal(opacityProperty("symbol", "label"), "text-opacity");
+  assert.equal(opacityProperty("symbol", "icon"), "icon-opacity");
+  // sans police italique sur le serveur : police normale
+  assert.deepEqual(overlayLayers(seas, { regular: ["Noto Sans Regular"] })[0].layout["text-font"], ["Noto Sans Regular"]);
+  assert.equal(glyphUrl("https://t/fonts/{fontstack}/{range}.pbf", "Noto Sans Italic"), "https://t/fonts/Noto%20Sans%20Italic/0-255.pbf");
+  const relief = legendEntries(catalog.overlays.find((o) => o.id === "landforms"));
+  assert.deepEqual(relief.map((r) => r.label), ["Montagnes", "Déserts", "Plateaux, plaines, régions"]);
+  assert.equal(relief[0].type, "label");
 });
 
 test("couleurs : aucune couche ponctuelle ne partage la couleur d'une autre", () => {

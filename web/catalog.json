@@ -40,7 +40,10 @@
       "#f8961e",
       "#577590",
       "#ff6b6b"
-    ]
+    ],
+    "fonts": {
+      "italic": "Noto Sans Italic"
+    }
   },
   "countries": {
     "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson",
@@ -928,6 +931,74 @@
         ]
       },
       "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "sea_names",
+      "title": "Noms des mers et océans",
+      "group": "Mers et océans",
+      "visible": true,
+      "description": "Océans, mers, golfes, baies et détroits, écrits en français. Les plus petits apparaissent quand on zoome.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_geography_marine_polys.geojson",
+        "filters": [
+          {
+            "prop": "featurecla",
+            "in": [
+              "river"
+            ],
+            "negate": true
+          }
+        ],
+        "props": [
+          "name_fr",
+          "name",
+          "featurecla",
+          "min_label",
+          "max_label"
+        ],
+        "capitalize": [
+          "name_fr"
+        ],
+        "label_points": true,
+        "precision": 3
+      },
+      "style": {
+        "type": "label",
+        "text": [
+          "name_fr",
+          "name"
+        ],
+        "font": "italic",
+        "color": "#8fbcd4",
+        "size": {
+          "by": "featurecla",
+          "values": {
+            "ocean": 15,
+            "sea": 12.5,
+            "gulf": 11.5
+          },
+          "default": 10.5
+        },
+        "transform": {
+          "by": "featurecla",
+          "values": {
+            "ocean": "uppercase"
+          },
+          "default": "none"
+        },
+        "letter_spacing": {
+          "by": "featurecla",
+          "values": {
+            "ocean": 0.35,
+            "sea": 0.12
+          },
+          "default": 0.05
+        },
+        "min_zoom_prop": "min_label",
+        "max_zoom_prop": "max_label"
+      },
+      "popup": null,
+      "attribution": "Natural Earth"
     },
     {
       "id": "chokepoints",
@@ -2003,6 +2074,82 @@
         "type": "line",
         "color": "#cdb4db",
         "width": 0.8
+      },
+      "popup": null,
+      "attribution": "Natural Earth"
+    },
+    {
+      "id": "landforms",
+      "title": "Montagnes, déserts et grandes régions",
+      "group": "Géographie",
+      "description": "Chaînes de montagnes, déserts, plateaux, bassins et grandes régions (Sahel, Sibérie…) : ce qui sépare ou relie les pays.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_geography_regions_polys.geojson",
+        "filters": [
+          {
+            "prop": "FEATURECLA",
+            "in": [
+              "Range/mtn",
+              "Desert",
+              "Plateau",
+              "Basin",
+              "Plain",
+              "Geoarea",
+              "Peninsula",
+              "Pen/cape",
+              "Isthmus",
+              "Delta",
+              "Valley",
+              "Lowland",
+              "Tundra"
+            ]
+          }
+        ],
+        "props": [
+          "NAME_FR",
+          "NAME",
+          "FEATURECLA",
+          "MIN_LABEL",
+          "MAX_LABEL"
+        ],
+        "capitalize": [
+          "NAME_FR"
+        ],
+        "label_points": true,
+        "precision": 3
+      },
+      "style": {
+        "type": "label",
+        "text": [
+          "NAME_FR",
+          "NAME"
+        ],
+        "font": "italic",
+        "color": {
+          "by": "FEATURECLA",
+          "values": {
+            "Range/mtn": "#d4a373",
+            "Desert": "#e9d8a6"
+          },
+          "default": "#a7c4a0"
+        },
+        "size": {
+          "by": "FEATURECLA",
+          "values": {
+            "Range/mtn": 11.5,
+            "Desert": 12,
+            "Geoarea": 12
+          },
+          "default": 10.5
+        },
+        "letter_spacing": 0.08,
+        "min_zoom_prop": "MIN_LABEL",
+        "max_zoom_prop": "MAX_LABEL"
+      },
+      "legend": {
+        "Range/mtn": "Montagnes",
+        "Desert": "Déserts",
+        "default": "Plateaux, plaines, régions"
       },
       "popup": null,
       "attribution": "Natural Earth"

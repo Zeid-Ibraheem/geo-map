@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import heapq
 import math
 import re
 from typing import Any, Iterable
@@ -191,6 +192,93 @@ def transform_features(features: Iterable[Feature], *, precision: int | None = N
         {**f, "geometry": transform_geometry(f.get("geometry"), precision=precision, simplify=simplify)}
         for f in features
     ]
+
+
+# ---------- points d'étiquette ----------
+
+def _ring_area(ring: list) -> float:
+    return sum(x1 * y2 - x2 * y1 for (x1, y1, *_), (x2, y2, *_) in zip(ring, ring[1:])) / 2
+
+
+def _point_to_polygon(x: float, y: float, polygon: list) -> float:
+    """Distance signée du point au bord du polygone : positive dedans, négative dehors."""
+    inside = False
+    best = math.inf
+    for ring in polygon:
+        for (ax, ay, *_), (bx, by, *_) in zip(ring, ring[1:]):
+            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+                inside = not inside
+            best = min(best, _perp_dist((x, y), (ax, ay), (bx, by)))
+    return best if inside else -best
+
+
+def pole_of_inaccessibility(polygon: list, precision: float | None = None) -> tuple[float, float]:
+    """Point du polygone le plus éloigné de ses bords (algorithme « polylabel » de Mapbox).
+
+    C'est le meilleur endroit pour écrire un nom : le centre géométrique d'une mer
+    en forme de croissant tombe souvent sur la terre, pas ce point-là.
+    """
+    xs = [p[0] for p in polygon[0]]
+    ys = [p[1] for p in polygon[0]]
+    min_x, max_x, min_y, max_y = min(xs), max(xs), min(ys), max(ys)
+    size = min(max_x - min_x, max_y - min_y)
+    if size == 0:
+        return min_x, min_y
+    precision = precision or max(max_x - min_x, max_y - min_y) / 200
+
+    def cell(cx, cy, h):
+        d = _point_to_polygon(cx, cy, polygon)
+        return (-(d + h * math.sqrt(2)), cx, cy, h, d)  # clé de tri : meilleur potentiel d'abord
+
+    queue: list = []
+    h = size / 2
+    x = min_x
+    while x < max_x:
+        y = min_y
+        while y < max_y:
+            heapq.heappush(queue, cell(x + h, y + h, h))
+            y += size
+        x += size
+    # premier candidat : le centre de gravité de l'anneau extérieur
+    area = _ring_area(polygon[0])
+    if area:
+        cx = sum((x1 + x2) * (x1 * y2 - x2 * y1) for (x1, y1, *_), (x2, y2, *_) in zip(polygon[0], polygon[0][1:])) / (6 * area)
+        cy = sum((y1 + y2) * (x1 * y2 - x2 * y1) for (x1, y1, *_), (x2, y2, *_) in zip(polygon[0], polygon[0][1:])) / (6 * area)
+        best = cell(cx, cy, 0)
+    else:
+        best = cell(min_x, min_y, 0)
+    while queue:
+        c = heapq.heappop(queue)
+        _, cx, cy, ch, d = c
+        if d > best[4]:
+            best = c
+        if -c[0] - best[4] <= precision:
+            continue  # cette case ne peut pas faire mieux
+        half = ch / 2
+        for dx in (-half, half):
+            for dy in (-half, half):
+                heapq.heappush(queue, cell(cx + dx, cy + dy, half))
+    return best[1], best[2]
+
+
+def label_points(features: Iterable[Feature]) -> list[Feature]:
+    """Polygones → un point par objet, au cœur de sa plus grande partie (pour écrire son nom)."""
+    out = []
+    for f in features:
+        geom = f.get("geometry") or {}
+        if geom.get("type") == "Polygon":
+            parts = [geom["coordinates"]]
+        elif geom.get("type") == "MultiPolygon":
+            parts = geom["coordinates"]
+        else:
+            continue
+        parts = [p for p in parts if p and len(p[0]) >= 4]
+        if not parts:
+            continue
+        largest = max(parts, key=lambda p: abs(_ring_area(p[0])))
+        x, y = pole_of_inaccessibility(largest)
+        out.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [x, y]}, "properties": f.get("properties") or {}})
+    return out
 
 
 # ---------- pays ----------
