@@ -44,7 +44,7 @@ function layerRow(item, count) {
   return `
     <div class="layer" data-id="${escapeHtml(item.id)}" data-search="${escapeHtml(search)}">
       <label class="layer-main">
-        <span class="switch"><input type="checkbox" data-toggle ${item.visible ? "checked" : ""}><span></span></span>
+        <span class="switch"><input type="checkbox" data-toggle><span></span></span>
         <span class="swatch-box">${swatchHtml(sample)}</span>
         <span class="layer-title">${escapeHtml(item.title)}</span>
         <span class="layer-state"></span>
