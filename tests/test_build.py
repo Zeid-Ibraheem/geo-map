@@ -212,6 +212,37 @@ class NewSourceTests(unittest.TestCase):
         self.assertEqual(feats[0]["properties"], {"name_fr": "Mer Noire"})
         self.assertEqual(feats[0]["geometry"], {"type": "Point", "coordinates": [2.0, 2.0]})
 
+    def test_latest_dated_file(self):
+        import io
+        import json
+        import urllib.error
+        published = self.tmp / "front.geojson"
+        published.write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [37, 48]}, "properties": {}}]}))
+        asked = []
+
+        def get_path(url, **_):
+            asked.append(url)
+            if "20261230" in url:  # pas encore publié aujourd'hui
+                raise urllib.error.HTTPError(url, 404, "Not Found", None, io.BytesIO())
+            return published
+
+        src = {"latest": {"url": "https://x/data_{date}.geojson", "date_format": "%Y%m%d", "days": 5, "date_prop": "date"}, "props": []}
+        feats = read_features(src, get_path, self.tmp, REPO, today=date(2026, 12, 30))
+        self.assertEqual(feats[0]["properties"], {"date": "2026-12-29"})
+        self.assertEqual(asked, ["https://x/data_20261230.geojson", "https://x/data_20261229.geojson"])
+
+    def test_latest_dated_file_gives_up(self):
+        import io
+        import urllib.error
+
+        def missing(url, **_):
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, io.BytesIO())
+
+        src = {"latest": {"url": "https://x/{date}.geojson", "days": 3}}
+        with self.assertRaisesRegex(ValueError, "3 derniers jours"):
+            read_features(src, missing, self.tmp, REPO, today=date(2026, 12, 30))
+
     def test_stable_index(self):
         self.assertEqual(tf.stable_index("France", 10), tf.stable_index("France", 10))
         self.assertTrue(0 <= tf.stable_index("Empire ottoman", 10) < 10)

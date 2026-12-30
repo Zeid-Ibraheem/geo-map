@@ -2,6 +2,7 @@
 
 Où sont les données :
   "url" / "urls"   une ou plusieurs adresses (contenus fusionnés)
+  "latest"         fichier publié chaque jour sous un nom daté : on prend le plus récent
   "overpass"       requête OpenStreetMap (API Overpass)
   "path"           fichier du dépôt (données saisies à la main, avec leur source)
   "manual"         fichier téléchargé à la main (formulaire obligatoire), dans manual-data/
@@ -19,12 +20,15 @@ import csv
 import fnmatch
 import io
 import json
+import urllib.error
 import zipfile
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import quote
 
 from . import transform as tf
+from .fetch import OfflineMiss
 
 # serveur principal puis serveurs de secours (liste publique du wiki OpenStreetMap)
 OVERPASS_ENDPOINTS = [
@@ -143,6 +147,21 @@ def alliance_features(src: dict, repo_root: Path, countries: list[dict]) -> list
     ]
 
 
+def _latest_content(spec: dict, get_path, today: date) -> tuple[bytes, date]:
+    """Fichier du jour, sinon de la veille, etc. : la source le publie parfois en retard."""
+    misses = []
+    for back in range(spec.get("days", 14)):
+        day = today - timedelta(days=back)
+        url = spec["url"].replace("{date}", day.strftime(spec.get("date_format", "%Y%m%d")))
+        try:
+            return get_path(url).read_bytes(), day
+        except (urllib.error.HTTPError, OfflineMiss) as exc:
+            if getattr(exc, "code", 404) != 404:
+                raise
+            misses.append(day.isoformat())
+    raise ValueError(f"aucun fichier publié sur les {len(misses)} derniers jours ({misses[-1]} → {misses[0]})")
+
+
 def _capitalize(features: list[dict], keys: list[str]) -> list[dict]:
     for f in features:
         for k in keys:
@@ -153,10 +172,14 @@ def _capitalize(features: list[dict], keys: list[str]) -> list[dict]:
 
 
 def read_features(src: dict, get_path: Callable[..., Path], manual_dir: Path, repo_root: Path,
-                  countries: Callable[[], list[dict]] | None = None) -> list[dict]:
+                  countries: Callable[[], list[dict]] | None = None, today: date | None = None) -> list[dict]:
     if "alliance" in src:
         return alliance_features(src, repo_root, countries())
-    if "manual" in src:
+    published = None
+    if "latest" in src:
+        content, published = _latest_content(src["latest"], get_path, today or datetime.now(timezone.utc).date())
+        contents = [content]
+    elif "manual" in src:
         contents = [_find_manual(manual_dir, src["manual"])]
     elif "path" in src:
         contents = [(repo_root / src["path"]).read_bytes()]
@@ -168,6 +191,9 @@ def read_features(src: dict, get_path: Callable[..., Path], manual_dir: Path, re
     features = [f for content in contents for f in _parse(content, src)]
     features = tf.apply_filters(features, src.get("filters"))
     features = tf.select_props(features, src.get("props"))
+    if published and src["latest"].get("date_prop"):
+        for f in features:
+            f["properties"] = {**(f.get("properties") or {}), src["latest"]["date_prop"]: published.isoformat()}
     if src.get("capitalize"):
         features = _capitalize(features, src["capitalize"])
     if "aggregate" in src:

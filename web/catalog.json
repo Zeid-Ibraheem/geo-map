@@ -787,6 +787,39 @@
       "attribution": "UCDP GED 26.1 (Uppsala, CC BY 4.0)"
     },
     {
+      "id": "ukraine_occupied",
+      "title": "Ukraine : territoires occupés par la Russie",
+      "group": "Conflits",
+      "description": "Zone tenue par l'armée russe selon DeepStateMap, projet ukrainien d'analyse en sources ouvertes, mise à jour chaque jour. Comprend la Crimée et les zones occupées depuis 2014.",
+      "source": {
+        "latest": {
+          "url": "https://raw.githubusercontent.com/cyterat/deepstate-map-data/main/data/deepstatemap_data_{date}.geojson",
+          "date_format": "%Y%m%d",
+          "days": 14,
+          "date_prop": "date"
+        },
+        "props": [],
+        "precision": 4
+      },
+      "style": {
+        "type": "fill",
+        "color": "#6a040f",
+        "opacity": 0.55,
+        "outline": "#ff595e",
+        "outline_width": 1.5
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Situation au",
+            "prop": "date"
+          }
+        ]
+      },
+      "attribution": "DeepStateMap (données : cyterat/deepstate-map-data)"
+    },
+    {
       "id": "airbases",
       "title": "Bases aériennes militaires",
       "group": "Armée",

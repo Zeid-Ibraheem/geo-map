@@ -149,7 +149,7 @@ test("catalogue : identifiants uniques, sources, icônes, vues", () => {
   const layerIds = catalog.overlays.flatMap((o) => overlayLayers(o).map((l) => l.id));
   assert.equal(new Set(layerIds).size, layerIds.length);
   for (const o of catalog.overlays) {
-    assert.ok(o.live || o.raster || o.source?.url || o.source?.urls || o.source?.manual || o.source?.path || o.source?.overpass || o.source?.alliance, `${o.id} sans source`);
+    assert.ok(o.live || o.raster || o.source?.url || o.source?.urls || o.source?.latest || o.source?.manual || o.source?.path || o.source?.overpass || o.source?.alliance, `${o.id} sans source`);
     if (o.style.type === "label") assert.ok(o.style.text?.length && !o.popup, `${o.id} : nom sans texte, ou cliquable`);
     assert.ok(catalog.groups.includes(o.group), `${o.id} : groupe ${o.group} inconnu`);
     if (o.style.type === "icon") for (const c of colorsOf(o.style.color)) assert.ok(parseIconId(`icon:${o.style.icon}:${c}`), `${o.id} : icône ${o.style.icon} ${c}`);
