@@ -325,6 +325,321 @@
       "attribution": "Banque mondiale"
     },
     {
+      "id": "oil_share",
+      "title": "Pétrole : part de la production mondiale",
+      "group": "Énergie",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+      "max_age_days": 30,
+      "iso": "iso_code",
+      "year": "year",
+      "value": "oil_production",
+      "share_of": {
+        "column": "country",
+        "value": "World"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Part du pays dans le pétrole extrait dans le monde (en énergie).",
+      "attribution": "Our World in Data / Energy Institute"
+    },
+    {
+      "id": "gas_share",
+      "title": "Gaz : part de la production mondiale",
+      "group": "Énergie",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+      "max_age_days": 30,
+      "iso": "iso_code",
+      "year": "year",
+      "value": "gas_production",
+      "share_of": {
+        "column": "country",
+        "value": "World"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Part du pays dans le gaz naturel extrait dans le monde (en énergie).",
+      "attribution": "Our World in Data / Energy Institute"
+    },
+    {
+      "id": "coal_share",
+      "title": "Charbon : part de la production mondiale",
+      "group": "Énergie",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+      "max_age_days": 30,
+      "iso": "iso_code",
+      "year": "year",
+      "value": "coal_production",
+      "share_of": {
+        "column": "country",
+        "value": "World"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Part du pays dans le charbon extrait dans le monde (en énergie).",
+      "attribution": "Our World in Data / Energy Institute"
+    },
+    {
+      "id": "nuclear_elec",
+      "title": "Part du nucléaire dans l'électricité",
+      "group": "Énergie",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+      "max_age_days": 30,
+      "iso": "iso_code",
+      "year": "year",
+      "value": "nuclear_share_elec",
+      "format": "decimal",
+      "unit": "%",
+      "description": "Part de l'électricité du pays produite par des centrales nucléaires.",
+      "attribution": "Our World in Data / Ember / Energy Institute"
+    },
+    {
+      "id": "rare_earths",
+      "title": "Terres rares : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Rare Earths",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Métaux des aimants (moteurs électriques, éoliennes, missiles). Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "lithium",
+      "title": "Lithium : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Lithium",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Métal des batteries. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "cobalt",
+      "title": "Cobalt : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Cobalt",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Batteries et alliages des moteurs d'avion. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "graphite",
+      "title": "Graphite naturel : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Graphite (Natural)",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Anode des batteries. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "gallium",
+      "title": "Gallium : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Gallium",
+        "detail": [
+          "Primary production",
+          "Primary production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Puces, radars et LED. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "nickel",
+      "title": "Nickel : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Nickel",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Batteries et aciers inoxydables. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "copper",
+      "title": "Cuivre : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Copper",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Câbles électriques et électronique. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "tungsten",
+      "title": "Tungstène : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Tungsten",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Outils de coupe et munitions perforantes. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
+      "id": "antimony",
+      "title": "Antimoine : part de la production mondiale",
+      "group": "Minerais critiques",
+      "provider": "table",
+      "url": "https://raw.githubusercontent.com/datasets/world-mineral-production/main/data/mineral-statistics.csv",
+      "max_age_days": 30,
+      "country": "country",
+      "names": "static-data/country-codes.json",
+      "year": "year",
+      "value": "value",
+      "where": {
+        "commodity": "Antimony",
+        "detail": [
+          "Mine production",
+          "Mine production: rounded"
+        ]
+      },
+      "share_of": {
+        "column": "country",
+        "value": "World total"
+      },
+      "format": "decimal",
+      "unit": "%",
+      "description": "Munitions, retardateurs de flamme. Estimations USGS.",
+      "attribution": "USGS, Mineral Commodity Summaries 2026"
+    },
+    {
       "id": "population",
       "title": "Population",
       "group": "Société",

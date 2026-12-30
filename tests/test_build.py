@@ -305,6 +305,43 @@ class IndicatorTests(unittest.TestCase):
                                 repo_root=REPO, today=date(2026, 11, 21))
         self.assertEqual(values, {"FRA": {"v": 115.5, "y": 2025}})
 
+    def test_table_share_of_world(self):
+        from geomap.indicators import parse_table
+        text = ("country,iso_code,year,oil_production\n"
+                "World,,2023,100\nWorld,,2024,200\nFrance,FRA,2023,1\nFrance,FRA,2024,\n"
+                "Russia,RUS,2024,30\nEurope,OWID_EUR,2024,50\n")
+        spec = {"iso": "iso_code", "year": "year", "value": "oil_production", "share_of": {"column": "country", "value": "World"}}
+        # France : pas de chiffre en 2024 → on garde 2023 (part calculée sur le total mondial de 2023)
+        self.assertEqual(parse_table(text, spec), {"FRA": {"v": 1.0, "y": 2023}, "RUS": {"v": 15.0, "y": 2024}})
+
+    def test_table_with_country_names_and_where(self):
+        from geomap.indicators import parse_table
+        text = ("commodity,country,detail,year,value\n"
+                "Cobalt,Congo (Kinshasa),Mine production,2025,230000\n"
+                "Cobalt,Other countries,Mine production,2025,9100\n"
+                "Cobalt,United States,Mine production,2025,W\n"
+                "Cobalt,World total,Mine production: rounded,2025,310000\n"
+                "Lithium,Chile,Mine production,2025,10\n")
+        spec = {"country": "country", "year": "year", "value": "value",
+                "where": {"commodity": "Cobalt", "detail": ["Mine production", "Mine production: rounded"]},
+                "share_of": {"column": "country", "value": "World total"}}
+        names = {"Congo (Kinshasa)": "COD", "United States": "USA", "Chile": "CHL"}
+        self.assertEqual(parse_table(text, spec, names), {"COD": {"v": 74.194, "y": 2025}})
+
+    def test_table_refuses_ambiguous_rows(self):
+        from geomap.indicators import parse_table
+        text = "iso,year,v\nFRA,2024,1\nFRA,2024,2\n"
+        with self.assertRaisesRegex(ValueError, "plusieurs lignes"):
+            parse_table(text, {"iso": "iso", "year": "year", "value": "v"})
+
+    def test_country_codes_file(self):
+        import json
+        import re
+        names = json.loads((REPO / "static-data/country-codes.json").read_text(encoding="utf-8"))["names"]
+        self.assertTrue(all(re.match(r"^[A-Z]{3}$", code) for code in names.values()))
+        self.assertEqual(names["Congo (Kinshasa)"], "COD")
+        self.assertEqual(names["United Kingdom"], "GBR")
+
     def test_sipri_file(self):
         spec = {"provider": "file", "path": "static-data/nuclear-warheads-sipri-2026.json", "field": "total_inventory"}
         values = load_indicator(spec, get_json=None, repo_root=REPO, today=date(2026, 11, 21))

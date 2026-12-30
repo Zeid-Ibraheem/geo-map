@@ -163,6 +163,9 @@ test("catalogue : identifiants uniques, sources, icônes, vues", () => {
   }
   assert.ok(catalog.history.years.includes(catalog.history.default));
   assert.equal(new Set(catalog.indicators.map((i) => i.id)).size, catalog.indicators.length);
+  for (const i of catalog.indicators.filter((x) => x.provider === "table")) {
+    assert.ok(i.url && i.year && i.value && (i.iso || (i.country && i.names)), `indicateur ${i.id} incomplet`);
+  }
 });
 
 test("noms des mers : texte en français, zoom d'apparition, police choisie", () => {

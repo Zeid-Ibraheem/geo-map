@@ -57,12 +57,12 @@ def load_countries(spec: dict, get_path) -> list[dict]:
     return tf.transform_features(features, precision=spec.get("precision"))
 
 
-def build_stats(indicators: list[dict], get_json, previous: dict) -> tuple[dict, list[str]]:
+def build_stats(indicators: list[dict], get_json, get_text, previous: dict) -> tuple[dict, list[str]]:
     """Un indicateur en échec garde sa version précédente au lieu de disparaître."""
     out, errors = {}, []
     for spec in indicators:
         try:
-            values = load_indicator(spec, get_json=get_json, repo_root=REPO)
+            values = load_indicator(spec, get_json=get_json, get_text=get_text, repo_root=REPO)
             if not values:
                 raise ValueError("aucune valeur reçue")
             out[spec["id"]] = values
@@ -122,6 +122,9 @@ def main() -> int:
 
     def get_json(url: str):
         return json.loads(get_path(url).read_text(encoding="utf-8"))
+
+    def get_text(url: str, max_age_days: float | None = None) -> str:
+        return get_path(url, max_age_days).read_text(encoding="utf-8-sig")
 
     countries_cache: list[dict] = []
 
@@ -196,7 +199,7 @@ def main() -> int:
     if selected("stats"):
         stats_path = DATA / "stats.json"
         previous = read_json(stats_path, {"indicators": {}})["indicators"]
-        indicators, stat_errors = build_stats(catalog["indicators"], get_json, previous)
+        indicators, stat_errors = build_stats(catalog["indicators"], get_json, get_text, previous)
         errors += stat_errors
         write_json(stats_path, {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
