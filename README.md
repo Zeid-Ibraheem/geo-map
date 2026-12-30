@@ -8,9 +8,9 @@ J'en avais marre de jongler entre dix sites (Liveuamap, Global Firepower, OpenIn
 
 ## Ce qu'on peut faire
 
-- **Choisir une vue toute prête** : Conflits, Armée, Énergie, Mers, Économie, Alliances, Histoire, Vue du ciel. Ou tout régler soi-même dans le panneau de gauche.
-- **Superposer plus de 40 couches** : bases militaires et navales, avions militaires en vol, centrales (nucléaire, charbon, gaz, fioul, barrages, renouvelables), raffineries, plateformes en mer, oléoducs, gazoducs, lignes à très haute tension, ports, aéroports, points de passage maritimes, ZEE, violences armées depuis 2020, séismes, volcans…
-- **Colorer les pays** selon 23 indicateurs : PIB, dette, inflation, dépenses militaires, effectifs, têtes nucléaires, rente pétrolière, dépendance énergétique, population, espérance de vie…
+- **Choisir une vue toute prête** : Conflits, Armée, Énergie, Mers, Économie, Ressources, Alliances, Histoire, Vue du ciel. Ou tout régler soi-même dans le panneau de gauche.
+- **Superposer 50 couches** : noms des mers, routes maritimes, points de passage, bases militaires et navales, avions militaires en vol, territoires occupés en Ukraine, violences armées depuis 2020, centrales (nucléaire, charbon, gaz, fioul, barrages, renouvelables), raffineries, plateformes en mer, oléoducs, gazoducs, lignes à très haute tension, câbles sous-marins, ports, aéroports, ZEE, montagnes et déserts, séismes, volcans…
+- **Colorer les pays** selon 36 indicateurs : PIB, dette, dépenses militaires, têtes nucléaires, part du pétrole, du gaz ou des terres rares produits dans le monde, lithium, cobalt, gallium, dépendance énergétique, population…
 - **Cliquer sur un pays** pour sa fiche : drapeau, alliances, tous ses chiffres avec son rang mondial.
 - **Remonter le temps** : frontières du monde à 43 dates, de 3000 av. J.-C. à 2010, avec une frise et un bouton lecture.
 - **Voir la Terre hier** : image satellite du jour et points chauds (feux, mais aussi frappes et combats), date au choix.
@@ -20,7 +20,7 @@ J'en avais marre de jongler entre dix sites (Liveuamap, Global Firepower, OpenIn
 
 ## Les données
 
-Toutes ouvertes : Natural Earth, OpenStreetMap, NASA, Banque mondiale, FMI, SIPRI, université d'Uppsala (UCDP), WRI, OurAirports, adsb.lol, USGS… Le détail, avec les licences, est dans [docs/SOURCES.md](docs/SOURCES.md).
+Toutes ouvertes : Natural Earth, OpenStreetMap, NASA, Banque mondiale, FMI, SIPRI, université d'Uppsala (UCDP), USGS, Our World in Data, DeepStateMap, WRI, OurAirports, adsb.lol… Le détail, avec les licences, est dans [docs/SOURCES.md](docs/SOURCES.md).
 
 Les données fixes (frontières, gisements, centrales) sont téléchargées une fois. Les données qui bougent (OpenStreetMap, indicateurs) sont rafraîchies chaque lundi par GitHub, et les couches en direct (avions, séismes) par le navigateur.
 
@@ -54,9 +54,9 @@ Puis `python3 scripts/build_data.py --only oil_pipelines gas_pipelines lng_termi
 |---|---|
 | `web/catalog.json` | **Le seul endroit qui décrit les couches** : source, filtre, couleur, fenêtre d'info, vues, liens. Le script et la page le lisent tous les deux. |
 | `scripts/build_data.py` | Télécharge (avec cache), filtre, allège et écrit `web/data/`. |
-| `scripts/geomap/` | `fetch` (réseau et cache), `sources` (GeoJSON, CSV, OpenStreetMap, fichiers manuels), `transform` (filtres, géométrie), `indicators` (Banque mondiale, FMI). |
+| `scripts/geomap/` | `fetch` (réseau et cache), `sources` (GeoJSON, CSV, OpenStreetMap, fichier du jour, fichiers manuels), `transform` (filtres, géométrie, points où écrire les noms), `indicators` (Banque mondiale, FMI, tableaux CSV). |
 | `web/js/` | `styles` (catalogue → couches de la carte), `panel`, `legend`, `country` (fiche pays), `search`, `timebar` (frise), `live` (avions), `state` (adresse de la page), `main` (assemblage). |
-| `static-data/` | Données saisies à la main avec leur source : têtes nucléaires, alliances, points de passage. |
+| `static-data/` | Données saisies à la main avec leur source : têtes nucléaires, alliances, points de passage, codes ISO des noms de pays. |
 
 La carte utilise [MapLibre GL JS](https://maplibre.org) (libre, globe et plat). Pas de framework, pas d'étape de compilation : la page est servie telle quelle.
 

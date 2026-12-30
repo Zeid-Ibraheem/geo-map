@@ -4,6 +4,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 
 ## [Non publié]
 
+### Ajouté
+- Noms des mers et des océans en français, affichés par défaut : océans, mers, golfes, baies et détroits, les plus petits apparaissant quand on zoome.
+- Montagnes, déserts et grandes régions (Himalaya, Sahara, Sahel, plateau tibétain…).
+- Routes maritimes : grandes routes, routes secondaires et petites routes du commerce mondial.
+- Ukraine : territoires occupés par la Russie selon DeepStateMap, mis à jour chaque jour.
+- Câbles sous-marins de télécommunication et câbles électriques sous-marins (OpenStreetMap).
+- 13 indicateurs : part de la production mondiale de pétrole, de gaz et de charbon, part du nucléaire dans l'électricité, et 9 minerais critiques (terres rares, lithium, cobalt, graphite, gallium, nickel, cuivre, tungstène, antimoine).
+- Vue « Ressources » (terres rares, routes maritimes, points de passage).
+
+### Corrigé
+- Un lien partagé n'affiche plus cochées des couches qui ne sont pas affichées.
+
 ## [0.3.1] - 2026-12-22
 
 ### Corrigé

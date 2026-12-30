@@ -7,11 +7,13 @@ Chaque couche est décrite dans `web/catalog.json` (adresse, filtre, licence). C
 | Fond de carte détaillé | OpenFreeMap (OpenStreetMap) | ODbL | en direct |
 | Satellite Sentinel-2 2024 | EOX | CC BY-NC-SA 4.0 | fixe |
 | Image du jour, points chauds, relief, lumières | NASA GIBS | domaine public | quotidienne |
-| Pays, capitales, territoires disputés, régions, fleuves, ports, voies ferrées, fuseaux | Natural Earth | domaine public | fixe |
+| Pays, capitales, territoires disputés, régions, fleuves, ports, voies ferrées, fuseaux, noms des mers, montagnes et déserts | Natural Earth | domaine public | fixe |
+| Routes maritimes | Benden (2022), Global Shipping Lanes | CC BY 4.0 | fixe |
+| Territoires ukrainiens occupés | DeepStateMap, copie quotidienne de cyterat/deepstate-map-data | citation (projet ukrainien) | quotidienne |
 | Aéroports et bases aériennes | OurAirports | domaine public | fixe (version figée) |
 | Centrales électriques | WRI Global Power Plant Database | CC BY 4.0 | fixe (2021) |
 | Réacteurs nucléaires | GeoNuclearData | ODbL | fixe (2024) |
-| Bases militaires et navales, raffineries, plateformes, oléoducs, gazoducs, lignes THT, centres de données | OpenStreetMap (API Overpass) | ODbL | mensuelle |
+| Bases militaires et navales, raffineries, plateformes, oléoducs, gazoducs, lignes THT, câbles sous-marins, centres de données | OpenStreetMap (API Overpass) | ODbL | mensuelle |
 | Violences armées | UCDP GED 26.1 + événements 2026 (Uppsala) | CC BY 4.0 | annuelle |
 | Oléoducs, gazoducs, GNL, gisements (fichier manuel) | Global Energy Monitor | CC BY 4.0 | à la main |
 | ZEE | Marine Regions | CC BY 4.0 | fixe |
@@ -21,12 +23,15 @@ Chaque couche est décrite dans `web/catalog.json` (adresse, filtre, licence). C
 | Séismes | USGS | domaine public | en direct |
 | Avions | adsb.lol | ODbL | en direct |
 | Indicateurs par pays | Banque mondiale (CC BY 4.0), FMI, SIPRI | voir chaque source | hebdomadaire |
+| Production de pétrole, gaz, charbon ; part du nucléaire | Our World in Data (d'après Energy Institute et Ember) | CC BY 4.0 | annuelle |
+| Minerais critiques | USGS, Mineral Commodity Summaries 2026 (copie de datasets/world-mineral-production) | domaine public | annuelle |
 | Têtes nucléaires | SIPRI Yearbook 2026 (saisi à la main) | citation | annuelle |
 | Alliances | liste vérifiée le 19/12/2026 (`static-data/alliances-2026.json`) | — | à la main |
 | Points de passage maritimes | liste de l'EIA + 2 ajouts (`static-data/chokepoints.geojson`) | — | à la main |
 
 ## Pas inclus, et pourquoi
 
-- **Câbles sous-marins** : les données de TeleGeography sont vendues sous licence, seule la carte elle-même est sous Creative Commons. Lien direct dans « Ouvrir dans… ».
-- **Liveuamap, DeepStateMap, MarineTraffic, Flightradar24** : pas de données ouvertes. Liens directs, centrés au même endroit, dans « Ouvrir dans… ».
+- **Liste complète des câbles sous-marins** : les données de TeleGeography sont vendues sous licence. La carte montre ceux qu'OpenStreetMap a cartographiés (incomplet) ; la liste complète est sur Submarine Cable Map, dans « Ouvrir dans… ».
+- **Liveuamap, MarineTraffic, Flightradar24** : pas de données ouvertes. Liens directs, centrés au même endroit, dans « Ouvrir dans… ».
+- **Fronts des autres guerres** (Soudan, Birmanie, Sahel…) : aucune source ouverte et tenue à jour comme DeepStateMap pour l'Ukraine. Les violences armées (UCDP) montrent où l'on se bat.
 - **Navires en direct** : les sources gratuites (AIS) exigent une clé, qu'une page publique ne peut pas cacher.
