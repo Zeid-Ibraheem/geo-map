@@ -1032,6 +1032,51 @@
       "description": "Les 8 passages pétroliers de l'EIA, plus Gibraltar et Taïwan."
     },
     {
+      "id": "shipping_lanes",
+      "title": "Routes maritimes",
+      "group": "Mers et océans",
+      "description": "Routes suivies par les navires de commerce, tracées d'après les positions réelles des navires. Plus le trait est épais, plus la route est fréquentée.",
+      "source": {
+        "url": "https://raw.githubusercontent.com/newzealandpaul/Shipping-Lanes/b0ad85cdab959b84bc915b21d77d18bb8f1429f4/data/Shipping_Lanes_v1.geojson",
+        "props": [
+          "Type"
+        ],
+        "precision": 3,
+        "simplify": 0.01
+      },
+      "style": {
+        "type": "line",
+        "color": {
+          "by": "Type",
+          "values": {
+            "Major": "#f1faee",
+            "Middle": "#a8dadc",
+            "Minor": "#6c8ea0"
+          },
+          "default": "#6c8ea0"
+        },
+        "width": {
+          "by": "Type",
+          "values": {
+            "Major": 2.2,
+            "Middle": 1.2
+          },
+          "default": 0.6
+        },
+        "opacity": 0.7
+      },
+      "legend": {
+        "Major": "Grande route",
+        "Middle": "Route secondaire",
+        "Minor": "Petite route"
+      },
+      "popup": {
+        "title": "Type",
+        "fields": []
+      },
+      "attribution": "Benden (2022), Global Shipping Lanes, CC BY 4.0"
+    },
+    {
       "id": "maritime",
       "title": "Frontières maritimes",
       "group": "Mers et océans",
@@ -1946,6 +1991,81 @@
           {
             "label": "Tension (V)",
             "prop": "voltage"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "subsea_power",
+      "title": "Câbles électriques sous-marins",
+      "group": "Électricité",
+      "description": "Liaisons électriques posées au fond des mers (interconnexions entre pays, îles, éoliennes en mer), d'après OpenStreetMap.",
+      "source": {
+        "overpass": "way[\"power\"=\"cable\"][\"location\"=\"underwater\"]; way[\"power\"=\"cable\"][\"submarine\"=\"yes\"];",
+        "geometry": "line",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "voltage",
+          "osm"
+        ],
+        "precision": 3,
+        "simplify": 0.005
+      },
+      "style": {
+        "type": "line",
+        "color": "#f15bb5",
+        "width": 1.4,
+        "dash": [
+          2,
+          1.5
+        ]
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
+          },
+          {
+            "label": "Tension (V)",
+            "prop": "voltage"
+          }
+        ]
+      },
+      "attribution": "© contributeurs OpenStreetMap (ODbL)"
+    },
+    {
+      "id": "subsea_cables",
+      "title": "Câbles sous-marins (Internet)",
+      "group": "Internet",
+      "description": "Câbles de télécommunication posés au fond des mers, tels que cartographiés dans OpenStreetMap. La carte est incomplète : pour la liste complète, voir Submarine Cable Map dans « Ouvrir dans… ».",
+      "source": {
+        "overpass": "way[\"communication\"=\"line\"][\"location\"=\"underwater\"]; way[\"communication\"=\"line\"][\"submarine\"=\"yes\"]; way[\"telecom\"=\"line\"][\"location\"=\"underwater\"]; way[\"telecom\"=\"line\"][\"submarine\"=\"yes\"];",
+        "geometry": "line",
+        "max_age_days": 30,
+        "props": [
+          "name",
+          "operator",
+          "osm"
+        ],
+        "precision": 3,
+        "simplify": 0.005
+      },
+      "style": {
+        "type": "line",
+        "color": "#bdb2ff",
+        "width": 1.3
+      },
+      "popup": {
+        "title": "name",
+        "fields": [
+          {
+            "label": "Exploitant",
+            "prop": "operator"
           }
         ]
       },

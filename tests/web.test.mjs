@@ -181,6 +181,8 @@ test("noms des mers : texte en français, zoom d'apparition, police choisie", ()
   // sans police italique sur le serveur : police normale
   assert.deepEqual(overlayLayers(seas, { regular: ["Noto Sans Regular"] })[0].layout["text-font"], ["Noto Sans Regular"]);
   assert.equal(glyphUrl("https://t/fonts/{fontstack}/{range}.pbf", "Noto Sans Italic"), "https://t/fonts/Noto%20Sans%20Italic/0-255.pbf");
+  const lanes = overlayLayers(catalog.overlays.find((o) => o.id === "shipping_lanes"))[0];
+  assert.equal(lanes.paint["line-width"][0], "match");
   const relief = legendEntries(catalog.overlays.find((o) => o.id === "landforms"));
   assert.deepEqual(relief.map((r) => r.label), ["Montagnes", "Déserts", "Plateaux, plaines, régions"]);
   assert.equal(relief[0].type, "label");
