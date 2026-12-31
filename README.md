@@ -8,11 +8,11 @@ J'en avais marre de jongler entre dix sites (Liveuamap, Global Firepower, OpenIn
 
 ## Ce qu'on peut faire
 
-- **Choisir une vue toute prête** : Conflits, Armée, Énergie, Mers, Économie, Ressources, Alliances, Histoire, Vue du ciel. Ou tout régler soi-même dans le panneau de gauche.
+- **Choisir une vue toute prête** : Conflits, Armée, Énergie, Mers, Économie, Ressources, Religions, Alliances, Empires, Religions dans l'histoire, Vue du ciel. Ou tout régler soi-même dans le panneau de gauche.
 - **Superposer 50 couches** : noms des mers, routes maritimes, points de passage, bases militaires et navales, avions militaires en vol, territoires occupés en Ukraine, violences armées depuis 2020, centrales (nucléaire, charbon, gaz, fioul, barrages, renouvelables), raffineries, plateformes en mer, oléoducs, gazoducs, lignes à très haute tension, câbles sous-marins, ports, aéroports, ZEE, montagnes et déserts, séismes, volcans…
-- **Colorer les pays** selon 36 indicateurs : PIB, dette, dépenses militaires, têtes nucléaires, part du pétrole, du gaz ou des terres rares produits dans le monde, lithium, cobalt, gallium, dépendance énergétique, population…
-- **Cliquer sur un pays** pour sa fiche : drapeau, alliances, tous ses chiffres avec son rang mondial.
-- **Remonter le temps** : frontières du monde à 43 dates, de 3000 av. J.-C. à 2010, avec une frise et un bouton lecture.
+- **Colorer les pays** selon 47 indicateurs : PIB, dette, dépenses militaires, têtes nucléaires, part du pétrole, du gaz ou des terres rares produits dans le monde, religion majoritaire et part de chaque religion, groupe ethnique majoritaire, dernier colonisateur, population…
+- **Cliquer sur un pays** pour sa fiche : drapeau, alliances, tous ses chiffres avec son rang mondial, ses peuples, ses religions en détail (sunnites et chiites, catholiques et protestants) et son passé colonial.
+- **Remonter le temps** : frontières du monde à 43 dates, de 3000 av. J.-C. à 2010, avec une frise et un bouton lecture. Trois couleurs au choix : les États, les empires (colonies, protectorats, vassaux), ou la religion dominante de chaque État jusqu'en 1914.
 - **Voir la Terre hier** : image satellite du jour et points chauds (feux, mais aussi frappes et combats), date au choix.
 - **Zoomer jusqu'aux villages**, partout, sur un plan détaillé ou en satellite.
 - **Chercher** un lieu, ou une base, une centrale, un port parmi les couches affichées (touche `/`).
@@ -54,9 +54,9 @@ Puis `python3 scripts/build_data.py --only oil_pipelines gas_pipelines lng_termi
 |---|---|
 | `web/catalog.json` | **Le seul endroit qui décrit les couches** : source, filtre, couleur, fenêtre d'info, vues, liens. Le script et la page le lisent tous les deux. |
 | `scripts/build_data.py` | Télécharge (avec cache), filtre, allège et écrit `web/data/`. |
-| `scripts/geomap/` | `fetch` (réseau et cache), `sources` (GeoJSON, CSV, OpenStreetMap, fichier du jour, fichiers manuels), `transform` (filtres, géométrie, points où écrire les noms), `indicators` (Banque mondiale, FMI, tableaux CSV). |
+| `scripts/geomap/` | `fetch` (réseau et cache), `sources` (GeoJSON, CSV, OpenStreetMap, fichier du jour, fichiers manuels), `transform` (filtres, géométrie, points où écrire les noms), `indicators` (Banque mondiale, FMI, tableaux CSV), `profiles` (peuples, religions en détail, colonisation). |
 | `web/js/` | `styles` (catalogue → couches de la carte), `panel`, `legend`, `country` (fiche pays), `search`, `timebar` (frise), `live` (avions), `state` (adresse de la page), `main` (assemblage). |
-| `static-data/` | Données saisies à la main avec leur source : têtes nucléaires, alliances, points de passage, codes ISO des noms de pays. |
+| `static-data/` | Données saisies à la main avec leur source : têtes nucléaires, alliances, points de passage, religions des États historiques, noms des empires, traductions, codes ISO des pays. |
 
 La carte utilise [MapLibre GL JS](https://maplibre.org) (libre, globe et plat). Pas de framework, pas d'étape de compilation : la page est servie telle quelle.
 

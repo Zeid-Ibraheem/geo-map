@@ -4,6 +4,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 
 ## [Non publié]
 
+### Ajouté
+- Religions aujourd'hui : part des chrétiens, musulmans, sans religion, hindous, bouddhistes, juifs et autres religions dans chaque pays (Pew 2020), et carte de la religion majoritaire.
+- Peuples : composition ethnique de chaque pays dans sa fiche, et part du groupe majoritaire (CIA World Factbook, dernière édition).
+- Religions en détail dans la fiche pays (sunnites et chiites, catholiques et protestants…).
+- Colonisation européenne : colonisateurs et dates dans la fiche pays, cartes du dernier colonisateur et des années de colonisation (COLDAT).
+- Frontières historiques : bouton « Empires » (chaque territoire prend la couleur de l'empire dont il dépend) et bouton « Religions » (religion dominante de chaque État, de 3000 av. J.-C. à 1914).
+- Vues « Religions », « Empires » et « Religions (histoire) ».
+
+### Corrigé
+- Sur téléphone, la frise prend toute la largeur au lieu d'être coupée.
+
 ## [0.4.0] - 2026-12-30
 
 ### Ajouté
