@@ -10,6 +10,7 @@ export function buildHash(state) {
   if (state.indicator) parts.push(`i=${encodeURIComponent(state.indicator)}`);
   if (state.layers?.length) parts.push(`l=${state.layers.map(encodeURIComponent).join(",")}`);
   if (state.history) parts.push(`h=${encodeURIComponent(state.history)}`);
+  if (state.history && state.historyView) parts.push(`hv=${encodeURIComponent(state.historyView)}`);
   if (state.date) parts.push(`d=${state.date}`);
   return `#${parts.join("&")}`;
 }
@@ -26,6 +27,7 @@ export function parseHash(hash) {
     else if (key === "i" && value) out.indicator = value;
     else if (key === "l") out.layers = raw ? raw.split(",").map(decodeURIComponent).filter(Boolean) : [];
     else if (key === "h" && value) out.history = value;
+    else if (key === "hv" && /^[a-z]+$/.test(value)) out.historyView = value;
     else if (key === "d" && /^\d{4}-\d{2}-\d{2}$/.test(value)) out.date = value;
   }
   return out;

@@ -406,6 +406,54 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn("FRA", out)
 
 
+class HistoryViewTests(unittest.TestCase):
+    def test_religion_by_period_and_pattern(self):
+        table = tf.ReligionTable({"names": {"Persia": [[-600, "zoroastrisme"], [651, "sunnite"], [1501, "chiite"]], "Japan": "japonaises"},
+                                  "patterns": [["hunter-gatherers", "traditionnelles"]]}, max_year=1914)
+        self.assertEqual(table.family("Persia", tf.history_year("bc500")), "zoroastrisme")
+        self.assertEqual(table.family("Persia", 1200), "sunnite")
+        self.assertEqual(table.family("Persia", 1783), "chiite")
+        self.assertEqual(table.family("Japan", 1600), "japonaises")
+        self.assertEqual(table.family("Amazon hunter-gatherers", 1000), "traditionnelles")
+        self.assertIsNone(table.family("Atlantis", 1000))
+        self.assertIsNone(table.family("Japan", 1945))  # après la date limite
+
+    def test_empire_of(self):
+        empires = {"aliases": {"United Kingdom of Great Britain and Ireland": "Royaume-Uni", "France": "France"}, "ignore": ["3"]}
+        self.assertEqual(tf.empire_of({"NAME": "Egypt", "SUBJECTO": "United Kingdom of Great Britain and Ireland"}, empires), "Royaume-Uni")
+        self.assertEqual(tf.empire_of({"NAME": "France", "SUBJECTO": "France"}, empires), "France")
+        self.assertEqual(tf.empire_of({"NAME": "Siam", "SUBJECTO": "3"}, empires), "Siam")
+        self.assertEqual(tf.empire_of({"NAME": None, "SUBJECTO": None}, empires), "")
+
+    def test_flag_empires(self):
+        feats = [{"properties": {"e": "Royaume-Uni"}}, {"properties": {"e": "Royaume-Uni"}},
+                 {"properties": {"e": "Siam"}}, {"properties": {"e": "Japon"}}, {"properties": {"e": ""}}]
+        tf.flag_empires(feats, {"Japon"})
+        self.assertEqual([f["properties"].get("ei") for f in feats], [1, 1, None, 1, None])
+
+    def test_area(self):
+        square = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]}
+        self.assertAlmostEqual(tf.area_km2(square), 12364, delta=40)  # 1° × 1° à l'équateur
+
+    def test_static_tables_match_catalog(self):
+        import json
+        import re
+        catalog = json.loads((REPO / "web/catalog.json").read_text(encoding="utf-8"))
+        views = catalog["history"]["views"]
+        families = set(views["religions"]["families"])
+        table = json.loads((REPO / views["religions"]["table"]).read_text(encoding="utf-8"))
+        used = {r if isinstance(r, str) else f for r in table["names"].values() for f in ([r] if isinstance(r, str) else [x[1] for x in r])}
+        used |= {f for _, f in table["patterns"]}
+        self.assertEqual(used - families, set(), "familles de religion inconnues du catalogue")
+        for rule in table["names"].values():
+            if isinstance(rule, list):
+                self.assertEqual([y for y, _ in rule], sorted(y for y, _ in rule))
+        codes = json.loads((REPO / catalog["profiles"]["factbook"]["codes"]).read_text(encoding="utf-8"))["codes"]
+        self.assertTrue(all(re.match(r"^[A-Z]{3}$", v) for v in codes.values()))
+        self.assertEqual(len(set(codes.values())), len(codes))
+        self.assertEqual(codes["europe/fr"], "FRA")
+
+
 class DerivedIndicatorTests(unittest.TestCase):
     def test_largest_and_profile_fields(self):
         from geomap.indicators import from_profiles, largest_of

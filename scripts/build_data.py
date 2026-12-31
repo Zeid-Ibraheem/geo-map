@@ -180,13 +180,26 @@ def main() -> int:
 
     history = catalog.get("history")
     if history and selected("history"):
+        views = history.get("views", {})
+        religions = (tf.ReligionTable(read_json(REPO / views["religions"]["table"], {}), views["religions"].get("max_year"))
+                     if "religions" in views else None)
+        empires = read_json(REPO / views["empires"]["aliases"], {}) if "empires" in views else {}
         done = []
         for year in history["years"]:
             def build_year(year=year) -> int:
                 src = {**history["source"], "url": history["source"]["url"].replace("{year}", year)}
                 features = read_features(src, get_path, args.manual_dir, REPO)
-                for f in features:  # couleur stable par entité (même pays = même couleur d'une année à l'autre)
-                    f["properties"]["c"] = tf.stable_index(f["properties"].get("NAME"), 10)
+                when = tf.history_year(year)
+                for f in features:
+                    p = f["properties"]
+                    p["c"] = tf.stable_index(p.get("NAME"), 10)  # même pays = même couleur d'une année à l'autre
+                    p["e"] = tf.empire_of(p, empires)             # empire dont il dépend
+                    p["ec"] = tf.stable_index(p["e"], 10)
+                    p["a"] = round(tf.area_km2(f.get("geometry")))  # pour classer la légende
+                    family = religions.family(p.get("NAME"), when) if religions else None
+                    if family:
+                        p["r"] = family
+                tf.flag_empires(features, set(views.get("empires", {}).get("colors", {})))
                 return write_json(DATA / "history" / f"{year}.json", tf.feature_collection(features))
             if step(f"frontières {year}", build_year):
                 done.append(year)

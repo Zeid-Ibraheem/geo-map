@@ -3096,7 +3096,115 @@
       "precision": 3,
       "simplify": 0.01
     },
-    "attribution": "historical-basemaps (A. Ourednik, GPL-3.0)"
+    "attribution": "historical-basemaps (A. Ourednik, GPL-3.0)",
+    "views": {
+      "states": {
+        "title": "États",
+        "description": "Une couleur par État."
+      },
+      "empires": {
+        "title": "Empires",
+        "aliases": "static-data/empires.json",
+        "description": "Chaque territoire prend la couleur de l'empire dont il dépend (colonies, protectorats, vassaux).",
+        "colors": {
+          "Royaume-Uni": "#e5677d",
+          "France": "#4c7bd9",
+          "Espagne": "#f2c14e",
+          "Portugal": "#3aa76d",
+          "Pays-Bas": "#f08c3a",
+          "Belgique": "#a0522d",
+          "Italie": "#8fd694",
+          "Allemagne": "#9e9e9e",
+          "Angleterre": "#e5677d",
+          "Russie": "#b23a48",
+          "URSS": "#b23a48",
+          "Empire ottoman": "#2a9d8f",
+          "Japon": "#d64f9e",
+          "États-Unis": "#7b61ff",
+          "Danemark": "#c9a0dc",
+          "Empire mongol": "#a47148",
+          "Empire romain": "#8e44ad",
+          "Empire byzantin": "#9b7bd8",
+          "Autriche": "#f4a261",
+          "Autriche-Hongrie": "#f4a261",
+          "Chine (Qing)": "#e63946",
+          "Prusse": "#9e9e9e",
+          "Saint-Empire": "#c0c0c0"
+        }
+      },
+      "religions": {
+        "title": "Religions",
+        "table": "static-data/religions-historiques.json",
+        "max_year": 1914,
+        "description": "Religion officielle ou du pouvoir ; pour les colonies et les peuples sans État, celle des habitants. Classement fait à la main, jusqu'en 1914.",
+        "families": {
+          "catholique": {
+            "label": "Christianisme catholique (latin)",
+            "color": "#5b8def"
+          },
+          "orthodoxe": {
+            "label": "Christianisme orthodoxe et oriental",
+            "color": "#9b7bd8"
+          },
+          "protestant": {
+            "label": "Christianisme protestant",
+            "color": "#48cae4"
+          },
+          "sunnite": {
+            "label": "Islam sunnite",
+            "color": "#2e9e57"
+          },
+          "chiite": {
+            "label": "Islam chiite",
+            "color": "#95d5b2"
+          },
+          "islam": {
+            "label": "Islam (autres courants ou mélange)",
+            "color": "#52b788"
+          },
+          "judaisme": {
+            "label": "Judaïsme",
+            "color": "#a8dadc"
+          },
+          "zoroastrisme": {
+            "label": "Zoroastrisme",
+            "color": "#c9184a"
+          },
+          "hindouisme": {
+            "label": "Hindouisme",
+            "color": "#f28c28"
+          },
+          "bouddhisme": {
+            "label": "Bouddhisme",
+            "color": "#f5c542"
+          },
+          "chinoises": {
+            "label": "Confucianisme et religions chinoises",
+            "color": "#e63946"
+          },
+          "japonaises": {
+            "label": "Shinto et bouddhisme japonais",
+            "color": "#ff8fab"
+          },
+          "tengrisme": {
+            "label": "Tengrisme (steppes)",
+            "color": "#8d99ae"
+          },
+          "polytheismes": {
+            "label": "Polythéismes antiques et païens",
+            "color": "#b08968"
+          },
+          "traditionnelles": {
+            "label": "Religions traditionnelles",
+            "color": "#6b705c"
+          },
+          "autres": {
+            "label": "Autres (manichéisme, sikhisme…)",
+            "color": "#cdb4db"
+          }
+        }
+      }
+    }
   },
   "presets": [
     {
@@ -3212,10 +3320,20 @@
       "base": "plan"
     },
     {
-      "id": "histoire",
-      "title": "Histoire",
+      "id": "empires",
+      "title": "Empires",
       "layers": [],
       "history": "1914",
+      "history_view": "empires",
+      "indicator": null,
+      "base": "relief"
+    },
+    {
+      "id": "religions_hist",
+      "title": "Religions (histoire)",
+      "layers": [],
+      "history": "1200",
+      "history_view": "religions",
       "indicator": null,
       "base": "relief"
     },

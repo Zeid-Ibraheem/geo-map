@@ -12,7 +12,7 @@ import { adsbToGeojson, distanceKm, liveUrl } from "../web/js/live.js";
 import { indexFeatures, parsePhoton, searchIndex } from "../web/js/search.js";
 import { buildHash, parseHash, shiftDate, yesterdayUtc } from "../web/js/state.js";
 import {
-  RANK, clickableLayerId, colorExpression, colorsOf, composeStyle, datedTiles, glyphUrl, historyLayers,
+  RANK, clickableLayerId, colorExpression, colorsOf, composeStyle, datedTiles, glyphUrl, historyEntries, historyFill, historyLayers,
   iconImageExpression, iconSizeExpression, legendEntries, opacityProperty, overlayLayers, overlaySource, radiusExpression,
 } from "../web/js/styles.js";
 import { yearLabel } from "../web/js/timebar.js";
@@ -268,3 +268,32 @@ test("fiche pays : peuples, religions en détail, colonisation (texte échappé)
   assert.equal(profileHtml(null, catalog), "");
 });
 
+test("frontières : couleurs par État, empire ou religion, et légende", () => {
+  const views = catalog.history.views;
+  const palette = catalog.map.history_palette;
+  assert.equal(historyFill("states", views, palette, "#333")[1][1], "c");
+  const empires = historyFill("empires", views, palette, "#333");
+  assert.equal(empires[0], "case");
+  assert.equal(empires[4][0], "match");
+  assert.ok(empires[4].includes("Royaume-Uni"));
+  assert.equal(empires.at(-1), "#4a4e58"); // État sans empire : neutre
+  const religions = historyFill("religions", views, palette, "#333");
+  assert.equal(religions[2], "rgba(0,0,0,0)"); // territoire sans nom : transparent
+  assert.deepEqual(religions[3].slice(0, 2), ["match", ["get", "r"]]);
+  assert.equal(religions[3].at(-1), "#333");
+  const features = [
+    { properties: { e: "Royaume-Uni", ei: 1, ec: 1, r: "hindouisme", a: 4000000 } },
+    { properties: { e: "Royaume-Uni", ei: 1, ec: 1, r: "protestant", a: 300000 } },
+    { properties: { e: "Siam", ei: 1, ec: 4, r: "bouddhisme", a: 500000 } },
+    { properties: { e: "Brazil", ec: 2, r: "catholique", a: 8000000 } },
+    { properties: { e: "", a: 1 } },
+  ];
+  assert.deepEqual(historyEntries(features, "empires", views, palette).map((x) => x.label), ["Royaume-Uni", "Siam"]);
+  assert.equal(historyEntries(features, "empires", views, palette)[1].color, palette[4]);
+  assert.deepEqual(historyEntries(features, "religions", views, palette).map((x) => x.label), ["Christianisme catholique (latin)", "Hindouisme", "Bouddhisme", "Christianisme protestant"]);
+  assert.deepEqual(historyEntries(features, "states", views, palette), []);
+  // vue dans l'adresse
+  assert.equal(parseHash(buildHash({ history: "1914", historyView: "empires" })).historyView, "empires");
+  assert.equal(parseHash("#h=1914&hv=<script>").historyView, undefined);
+  for (const p of catalog.presets.filter((x) => x.history_view)) assert.ok(views[p.history_view], p.id);
+});

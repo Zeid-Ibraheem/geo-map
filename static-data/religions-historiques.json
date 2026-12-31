@@ -1,0 +1,1183 @@
+{
+ "description": "Religion dominante des États sur les cartes historiques (historical-basemaps) (jusqu'à la date « max_year » du catalogue). Classement fait à la main d'après l'histoire générale de chaque État, à vérifier et à corriger ici.",
+ "rule": "Religion officielle ou du pouvoir ; pour les colonies et les peuples sans État, religion de la majorité des habitants.",
+ "names": {
+  "[Gáuigú (Kiowa)": "traditionnelles",
+  "Abbasid Caliphate": "sunnite",
+  "Aboriginal Tasmanians": "traditionnelles",
+  "Abyssinia": "orthodoxe",
+  "Achaemenid Empire": "zoroastrisme",
+  "Adal": "sunnite",
+  "Afanasevo": "traditionnelles",
+  "Afghanistan": "sunnite",
+  "Aghlabid Emirate": "sunnite",
+  "Ahmadnagar": [
+   [
+    1490,
+    "sunnite"
+   ],
+   [
+    1537,
+    "chiite"
+   ]
+  ],
+  "Ainus": "traditionnelles",
+  "Air": "sunnite",
+  "Akaitcho": "traditionnelles",
+  "Akan": "traditionnelles",
+  "Alans": [
+   [
+    -200,
+    "polytheismes"
+   ],
+   [
+    916,
+    "orthodoxe"
+   ]
+  ],
+  "Algeria": "sunnite",
+  "Algeria (FR)": "sunnite",
+  "Algiers": "sunnite",
+  "Algonquin": "traditionnelles",
+  "Almohad Caliphate": "sunnite",
+  "Almoravid dynasty": "sunnite",
+  "Alwa": [
+   [
+    0,
+    "polytheismes"
+   ],
+   [
+    580,
+    "orthodoxe"
+   ]
+  ],
+  "Andronovo": "traditionnelles",
+  "Angevin Empire": "catholique",
+  "Anglo-Egyptian Sudan": "sunnite",
+  "Angola": "traditionnelles",
+  "Anishinabewaki ᐊᓂᔑᓈᐯᐗᑭ": "traditionnelles",
+  "Annam": [
+   [
+    968,
+    "bouddhisme"
+   ],
+   [
+    1428,
+    "chinoises"
+   ]
+  ],
+  "Apsaalooké (Crow)": "traditionnelles",
+  "Arabia": "sunnite",
+  "Arabia (Nejd)": "sunnite",
+  "Arabs": [
+   [
+    -1000,
+    "polytheismes"
+   ],
+   [
+    630,
+    "sunnite"
+   ]
+  ],
+  "Aragón": "catholique",
+  "Arameans": "polytheismes",
+  "Argentina": "catholique",
+  "Armenia": [
+   [
+    -600,
+    "polytheismes"
+   ],
+   [
+    301,
+    "orthodoxe"
+   ]
+  ],
+  "Asante": "traditionnelles",
+  "Assam": "hindouisme",
+  "Assyria": "polytheismes",
+  "Astrakhan Khanate": "sunnite",
+  "Atropatene": "zoroastrisme",
+  "Australia": "protestant",
+  "Austria Hungary": "catholique",
+  "Austrian Empire": "catholique",
+  "Austro-Hungarian Empire": "catholique",
+  "Austronesians": "traditionnelles",
+  "Ava": "bouddhisme",
+  "Avars": "tengrisme",
+  "Awsa": "sunnite",
+  "Axum": [
+   [
+    -100,
+    "polytheismes"
+   ],
+   [
+    330,
+    "orthodoxe"
+   ]
+  ],
+  "Aymara": "traditionnelles",
+  "Aymara kingdoms": "traditionnelles",
+  "Ayoreo": "traditionnelles",
+  "Ayutthaya": "bouddhisme",
+  "Azandes": "traditionnelles",
+  "Aónikenk (Tehuelche)": "traditionnelles",
+  "Bactria": "polytheismes",
+  "Bagan": "bouddhisme",
+  "Bagirmi": "sunnite",
+  "Balhae": "bouddhisme",
+  "Balts": "polytheismes",
+  "Banas": "hindouisme",
+  "Bantu": "traditionnelles",
+  "Bantu peoples": "traditionnelles",
+  "Bashkirs": [
+   [
+    0,
+    "traditionnelles"
+   ],
+   [
+    1000,
+    "sunnite"
+   ]
+  ],
+  "Beaker": "traditionnelles",
+  "Beaver": "traditionnelles",
+  "Bedouins": "sunnite",
+  "Bega": "traditionnelles",
+  "Beja people": "traditionnelles",
+  "Belgian Congo": "traditionnelles",
+  "Bengal": [
+   [
+    1204,
+    "sunnite"
+   ],
+   [
+    1757,
+    "hindouisme"
+   ]
+  ],
+  "Benin": "traditionnelles",
+  "Berar": "sunnite",
+  "Berber Tribes": "sunnite",
+  "Berbers": [
+   [
+    -3000,
+    "traditionnelles"
+   ],
+   [
+    700,
+    "sunnite"
+   ]
+  ],
+  "Bijapur": "islam",
+  "Blue Horde": "sunnite",
+  "Boe": "traditionnelles",
+  "Bokhara Khanate": "sunnite",
+  "Bolivia": "catholique",
+  "Botswana": "traditionnelles",
+  "Brazil": "catholique",
+  "British American colonies": "protestant",
+  "British East Africa": "traditionnelles",
+  "British East India Company": "hindouisme",
+  "British Guiana": "protestant",
+  "British Protectorate": "islam",
+  "British Raj": "hindouisme",
+  "British Somaliland": "sunnite",
+  "Bukara Khanate": "sunnite",
+  "Bulgar Khanate": "orthodoxe",
+  "Bulgaria": "orthodoxe",
+  "Bulgars": [
+   [
+    0,
+    "tengrisme"
+   ],
+   [
+    864,
+    "orthodoxe"
+   ]
+  ],
+  "Bundelkhand": "hindouisme",
+  "Bunyoro": "traditionnelles",
+  "Burgundians": "catholique",
+  "Burma": "bouddhisme",
+  "Burmese": "traditionnelles",
+  "Burmese kingdoms": "bouddhisme",
+  "Burundi": "traditionnelles",
+  "Buwayhid Emirates": "chiite",
+  "Buyid dynasty": "chiite",
+  "Buyid Emirate": "chiite",
+  "Byzantine Empire": "orthodoxe",
+  "Caliphate of Córdoba": "sunnite",
+  "Cambodia": "bouddhisme",
+  "Canada": "protestant",
+  "Cape Colony": "protestant",
+  "Cappadocia": "polytheismes",
+  "Carolingian Empire": "catholique",
+  "Carthaginian Empire": "polytheismes",
+  "Castile": "catholique",
+  "Castille": "catholique",
+  "Caucasian Alans": "polytheismes",
+  "Celtiberians": "polytheismes",
+  "Celts": "polytheismes",
+  "central Asian khanates": "sunnite",
+  "Chagatai Khanate": [
+   [
+    1225,
+    "tengrisme"
+   ],
+   [
+    1330,
+    "sunnite"
+   ]
+  ],
+  "Chalukya Empire": "hindouisme",
+  "Chalukyas": "hindouisme",
+  "Champa": "hindouisme",
+  "Chandellas": "hindouisme",
+  "Charrúa": "traditionnelles",
+  "Chauhans": "hindouisme",
+  "Chen-La": "hindouisme",
+  "Cheyenne": "traditionnelles",
+  "Chichas": "traditionnelles",
+  "Chile": "catholique",
+  "Chiquitano": "traditionnelles",
+  "Chiricahua Apache": "traditionnelles",
+  "Chola": "hindouisme",
+  "Chola Empire": "hindouisme",
+  "Cholas": "hindouisme",
+  "Chorrera": "traditionnelles",
+  "Ciboney": "traditionnelles",
+  "Cimerians": "polytheismes",
+  "Circars": "hindouisme",
+  "city-states": "polytheismes",
+  "Coahuiltecan": "traditionnelles",
+  "Colombia": "catholique",
+  "Congo": [
+   [
+    1390,
+    "traditionnelles"
+   ],
+   [
+    1491,
+    "catholique"
+   ],
+   [
+    1880,
+    "traditionnelles"
+   ]
+  ],
+  "Coqs": "traditionnelles",
+  "Crimean Khanate": "sunnite",
+  "Cuba (Spain)": "catholique",
+  "Cuman Khanates": "tengrisme",
+  "Cuman-Kipchak confederation": "tengrisme",
+  "Cushites": "traditionnelles",
+  "Dacia": "polytheismes",
+  "Danube Bulgars": "tengrisme",
+  "Darfur": "sunnite",
+  "Dehcho Dene": "traditionnelles",
+  "Delaware": "traditionnelles",
+  "Denendeh (Dënësųłinë́ Nëné)": "traditionnelles",
+  "Denmark": [
+   [
+    965,
+    "catholique"
+   ],
+   [
+    1536,
+    "protestant"
+   ]
+  ],
+  "Denmark-Norway": [
+   [
+    965,
+    "catholique"
+   ],
+   [
+    1536,
+    "protestant"
+   ]
+  ],
+  "Diaguita": "traditionnelles",
+  "Dutch Brazil": "catholique",
+  "Dutch East Indies": "sunnite",
+  "Dutch Guiana": "protestant",
+  "Dutch settlements": "protestant",
+  "Dvaravati": "bouddhisme",
+  "Dënéndeh": "traditionnelles",
+  "East Francia": "catholique",
+  "East Java": "hindouisme",
+  "Eastern Roman Empire": "orthodoxe",
+  "Eastern Shoshone": "traditionnelles",
+  "Ecuador": "catholique",
+  "Eeyou Istchee": "traditionnelles",
+  "Egypt": [
+   [
+    -3000,
+    "polytheismes"
+   ],
+   [
+    640,
+    "sunnite"
+   ]
+  ],
+  "El Paraiso": "traditionnelles",
+  "Elam": "polytheismes",
+  "Emberá/Eperara/Épera": "traditionnelles",
+  "Emirate of Córdoba": "sunnite",
+  "Emirate of the White Sheep Turks": "sunnite",
+  "Empire of Alexander": "polytheismes",
+  "Empire of Ghana": "traditionnelles",
+  "Empire of Japan": "japonaises",
+  "England": "catholique",
+  "England and Ireland": [
+   [
+    1066,
+    "catholique"
+   ],
+   [
+    1534,
+    "protestant"
+   ]
+  ],
+  "English territory": "catholique",
+  "Ethiopia": "orthodoxe",
+  "Fatimid Caliphate": "chiite",
+  "Finns": "polytheismes",
+  "First Samori Empire": "sunnite",
+  "Florida": "catholique",
+  "Florida (Spain)": "catholique",
+  "France": "catholique",
+  "Frankish Kingdom": "catholique",
+  "Franks": "catholique",
+  "French Equatorial Africa": "traditionnelles",
+  "French Indochina": "bouddhisme",
+  "French West Africa": "sunnite",
+  "Fulani Empire": "sunnite",
+  "Funan": "hindouisme",
+  "Funj": "sunnite",
+  "German E. Africa (Tanganyika)": "traditionnelles",
+  "German Empire": "protestant",
+  "German South-West Africa": "traditionnelles",
+  "Germany": "protestant",
+  "Ghana": [
+   [
+    0,
+    "traditionnelles"
+   ],
+   [
+    1076,
+    "sunnite"
+   ]
+  ],
+  "Gharra": "islam",
+  "Ghaznavid Emirate": "sunnite",
+  "Golconda": "chiite",
+  "Gold Coast": "traditionnelles",
+  "Golden Horde": "sunnite",
+  "Golkonda": "chiite",
+  "Goryeo": "bouddhisme",
+  "Grand Duchy of Finland": "protestant",
+  "Grand Duchy of Moscow": "orthodoxe",
+  "Great Khanate": [
+   [
+    1260,
+    "bouddhisme"
+   ],
+   [
+    1368,
+    "tengrisme"
+   ]
+  ],
+  "Great Moravia": "catholique",
+  "Great Zimbabwe": "traditionnelles",
+  "Greek city-states": "polytheismes",
+  "Greenland": "protestant",
+  "Guiana": "protestant",
+  "Gupta Empire": "hindouisme",
+  "Gurjara Pratihara": "hindouisme",
+  "Guyana": "protestant",
+  "Guyana (Netherlands)": "protestant",
+  "Gwich'in Nành": "traditionnelles",
+  "Göktürks": "tengrisme",
+  "Günün a atük (Günün a küna)": "traditionnelles",
+  "Hadramaut": [
+   [
+    -1000,
+    "polytheismes"
+   ],
+   [
+    630,
+    "sunnite"
+   ]
+  ],
+  "Hafsid Caliphate": "sunnite",
+  "Han": "chinoises",
+  "Han Empire": "chinoises",
+  "Han Zhao": "chinoises",
+  "Harapunchai": "bouddhisme",
+  "Haripunjaya": "bouddhisme",
+  "Hausa States": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1450,
+    "sunnite"
+   ]
+  ],
+  "Hejaz": [
+   [
+    0,
+    "polytheismes"
+   ],
+   [
+    630,
+    "sunnite"
+   ]
+  ],
+  "Himyarite Kingdom": [
+   [
+    -110,
+    "polytheismes"
+   ],
+   [
+    380,
+    "judaisme"
+   ]
+  ],
+  "Hindu kingdoms": "hindouisme",
+  "Hindu kingdoms and republics": "hindouisme",
+  "Hindu Shahis": "hindouisme",
+  "Hindu states": "hindouisme",
+  "Hispaniola (Spain)": "catholique",
+  "Hittites": "polytheismes",
+  "Holy Roman Empire": "catholique",
+  "Hopi": "traditionnelles",
+  "Hungary": "catholique",
+  "Hunnic Empire": "tengrisme",
+  "Hurrian Kingdoms": "polytheismes",
+  "Idrisid Caliphate": "islam",
+  "Ifat": "sunnite",
+  "Ilkhanate": [
+   [
+    1256,
+    "tengrisme"
+   ],
+   [
+    1295,
+    "sunnite"
+   ]
+  ],
+  "Illyrians": "polytheismes",
+  "Imerina": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1869,
+    "protestant"
+   ]
+  ],
+  "Imperial Hungary": "catholique",
+  "Imperial Japan": "japonaises",
+  "Imperial Japan (Fujiwara)": "japonaises",
+  "India": "hindouisme",
+  "Innu": "traditionnelles",
+  "Inuit": "traditionnelles",
+  "Inupiat": "traditionnelles",
+  "Inuvialuit": "traditionnelles",
+  "Iron Age chieftainships": "traditionnelles",
+  "Islamic city-states": "sunnite",
+  "Islamic states": "sunnite",
+  "Italian Somaliland": "sunnite",
+  "Italy": "catholique",
+  "Japan": "japonaises",
+  "Japan (Warring States)": "japonaises",
+  "Jin": "chinoises",
+  "Jin Empire": "chinoises",
+  "Jumanos": "traditionnelles",
+  "Jōmon": "traditionnelles",
+  "Kaarta": "traditionnelles",
+  "Kaingang": "traditionnelles",
+  "Kalinga": "hindouisme",
+  "Kalmar Union": "catholique",
+  "Kamarupa": "hindouisme",
+  "Kamerun": "traditionnelles",
+  "Kanauj": "hindouisme",
+  "Kanem": [
+   [
+    0,
+    "traditionnelles"
+   ],
+   [
+    1085,
+    "sunnite"
+   ]
+  ],
+  "Kanem-Bornu": "sunnite",
+  "Kara Khitai Khaganate": "bouddhisme",
+  "Karelians": "polytheismes",
+  "Karkhanids": "sunnite",
+  "Karluks": "tengrisme",
+  "Kashmir and Ladakh": [
+   [
+    0,
+    "hindouisme"
+   ],
+   [
+    1339,
+    "sunnite"
+   ]
+  ],
+  "Kaska Dena Kayeh": "traditionnelles",
+  "Kaskaskia": "traditionnelles",
+  "Kazan Khanate": "sunnite",
+  "Kazembe": "traditionnelles",
+  "Kediri": "hindouisme",
+  "Kerma": "polytheismes",
+  "Khanate of Sibir": "sunnite",
+  "Khanate of the Golden Horde": [
+   [
+    1240,
+    "tengrisme"
+   ],
+   [
+    1313,
+    "sunnite"
+   ]
+  ],
+  "Khanty": "traditionnelles",
+  "Khazars": [
+   [
+    600,
+    "tengrisme"
+   ],
+   [
+    740,
+    "judaisme"
+   ]
+  ],
+  "Khitans": "tengrisme",
+  "Khiva Khanate": "sunnite",
+  "Khmer Empire": [
+   [
+    800,
+    "hindouisme"
+   ],
+   [
+    1181,
+    "bouddhisme"
+   ]
+  ],
+  "Khoisan": "traditionnelles",
+  "Khwarazmian dynasty": "sunnite",
+  "Kievan Rus": "orthodoxe",
+  "Kiikaapoi (Kickapoo)": "traditionnelles",
+  "Kimek-Kipchak khaganate": "tengrisme",
+  "Kingdom of Brazil": "catholique",
+  "Kingdom of France": "catholique",
+  "Kingdom of Hungary": "catholique",
+  "Kingdom of Italy": "catholique",
+  "Kingdom of Kapisa": "bouddhisme",
+  "Kingdom of Norway": "polytheismes",
+  "Kingdom of Pagan": "bouddhisme",
+  "Kingdom of Sind": [
+   [
+    0,
+    "hindouisme"
+   ],
+   [
+    712,
+    "sunnite"
+   ]
+  ],
+  "Kingdom of Sukhotai": "bouddhisme",
+  "Kingdom of Syphax": "polytheismes",
+  "Koguryo": [
+   [
+    -37,
+    "traditionnelles"
+   ],
+   [
+    372,
+    "bouddhisme"
+   ]
+  ],
+  "Komi": "traditionnelles",
+  "Kong Empire": "sunnite",
+  "Korea": [
+   [
+    918,
+    "bouddhisme"
+   ],
+   [
+    1392,
+    "chinoises"
+   ]
+  ],
+  "Koreans": "traditionnelles",
+  "Kryvichs": "polytheismes",
+  "Ktunaxa ɁamakɁis": "traditionnelles",
+  "Kurykans": "traditionnelles",
+  "Kush": "polytheismes",
+  "Kushan Empire": "bouddhisme",
+  "Kushan Principalities": "bouddhisme",
+  "Kushites": "traditionnelles",
+  "Kyivan Rus": [
+   [
+    880,
+    "polytheismes"
+   ],
+   [
+    988,
+    "orthodoxe"
+   ]
+  ],
+  "Lahore": "autres",
+  "Lan Na": "bouddhisme",
+  "Laos": "bouddhisme",
+  "Laotian states": "bouddhisme",
+  "Laurel complex": "traditionnelles",
+  "Lavo": "bouddhisme",
+  "Liao": "bouddhisme",
+  "Libya": "sunnite",
+  "Lithuania": [
+   [
+    0,
+    "polytheismes"
+   ],
+   [
+    1387,
+    "catholique"
+   ]
+  ],
+  "Lokono (Arawak)": "traditionnelles",
+  "Lombard principalities": "catholique",
+  "Lozi": "traditionnelles",
+  "Luba": "traditionnelles",
+  "Luisiana": "traditionnelles",
+  "Lunda": "traditionnelles",
+  "Maan": "polytheismes",
+  "Macedon and Hellenic League": "polytheismes",
+  "Madagascar": [
+   [
+    0,
+    "traditionnelles"
+   ],
+   [
+    1869,
+    "protestant"
+   ],
+   [
+    1896,
+    "traditionnelles"
+   ]
+  ],
+  "Madagascar (France)": "traditionnelles",
+  "Magadha": "hindouisme",
+  "Magyars": [
+   [
+    0,
+    "tengrisme"
+   ],
+   [
+    1000,
+    "catholique"
+   ]
+  ],
+  "Mahra": "sunnite",
+  "Mahratta states": "hindouisme",
+  "Maitraka Kingdom": "hindouisme",
+  "Makkura": [
+   [
+    -500,
+    "polytheismes"
+   ],
+   [
+    570,
+    "orthodoxe"
+   ]
+  ],
+  "Malacca": "sunnite",
+  "Malagasy": "traditionnelles",
+  "Malay": "bouddhisme",
+  "Malaya": "sunnite",
+  "Malays": "traditionnelles",
+  "Malaysian Islamic states": "sunnite",
+  "Mali": [
+   [
+    -1000,
+    "traditionnelles"
+   ],
+   [
+    1050,
+    "sunnite"
+   ]
+  ],
+  "Mamluke Sultanate": "sunnite",
+  "Manchu Empire": "chinoises",
+  "Mandes": "traditionnelles",
+  "Maori": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1840,
+    "protestant"
+   ]
+  ],
+  "Maoris": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1840,
+    "protestant"
+   ]
+  ],
+  "Maratha Confederacy": "hindouisme",
+  "Mascat": "polytheismes",
+  "Mauretania": "polytheismes",
+  "Mauryan Empire": "bouddhisme",
+  "Maya city-states": "traditionnelles",
+  "Maya states": "traditionnelles",
+  "Mbya": "traditionnelles",
+  "Merina Kingdom": "traditionnelles",
+  "Merinides": "sunnite",
+  "Meroe": "polytheismes",
+  "Mescalero Apache": "traditionnelles",
+  "Mexico": "catholique",
+  "Mexihcah (Triple Alliance)": "traditionnelles",
+  "Mi'kma'ki": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1610,
+    "catholique"
+   ]
+  ],
+  "Michif Piyii (Métis)": "traditionnelles",
+  "Min-Yue": "traditionnelles",
+  "Ming Chinese Empire": "chinoises",
+  "Ming Empire": "chinoises",
+  "minor Hindu kingdoms": "hindouisme",
+  "minor states under Indian influence": "hindouisme",
+  "Mirambo Unyanyembe Ukimbu": "traditionnelles",
+  "Mongol Empire": "tengrisme",
+  "Mongolia": "bouddhisme",
+  "Mongols": "tengrisme",
+  "Moqoit": "traditionnelles",
+  "Mordvinians": "polytheismes",
+  "Morocco": "sunnite",
+  "Mossi States": "traditionnelles",
+  "Mozambique": "traditionnelles",
+  "Mughal Empire": "sunnite",
+  "Multan": "sunnite",
+  "Mvskoke (Muscogee / Creek)": "traditionnelles",
+  "Mwenemutapa": "traditionnelles",
+  "Myaamia": "traditionnelles",
+  "Mysore": "sunnite",
+  "Māori": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1840,
+    "protestant"
+   ]
+  ],
+  "Nabatean Kingdom": "polytheismes",
+  "Namazga": "traditionnelles",
+  "Nan Chao": "bouddhisme",
+  "Nan-Yue": "chinoises",
+  "Nan-Zhao": "bouddhisme",
+  "Navajo": "traditionnelles",
+  "Ndé Kónitsąąíí Gokíyaa (Lipan Apache)": "traditionnelles",
+  "Nejd": "sunnite",
+  "Nenets": "traditionnelles",
+  "Nepal": "hindouisme",
+  "Netherlands Indies": "sunnite",
+  "New South Wales": "protestant",
+  "New South Wales (UK)": "protestant",
+  "New Zealand": "protestant",
+  "Newe (Western Shoshone)": "traditionnelles",
+  "Nigeria": "sunnite",
+  "Niitsítpiis-stahkoii ᖹᐟᒧᐧᐨᑯᐧ ᓴᐦᖾᐟ (Blackfoot / Niitsítapi ᖹᐟᒧᐧᒣᑯ)": "traditionnelles",
+  "Nitassinan (Innu)": "traditionnelles",
+  "Nizam's Dominions": "sunnite",
+  "Nobatia": [
+   [
+    0,
+    "polytheismes"
+   ],
+   [
+    543,
+    "orthodoxe"
+   ]
+  ],
+  "Nogai Horde": "sunnite",
+  "Norsemen": "polytheismes",
+  "Norte Chico": "traditionnelles",
+  "Northern Liang": "bouddhisme",
+  "Northern Territory (UK)": "traditionnelles",
+  "Northmen": "polytheismes",
+  "Norway": [
+   [
+    1030,
+    "catholique"
+   ],
+   [
+    1537,
+    "protestant"
+   ]
+  ],
+  "Novgorod": "orthodoxe",
+  "Numu (Northern Paiute)": "traditionnelles",
+  "NunatuKavut": "traditionnelles",
+  "Nunavik": "traditionnelles",
+  "Nuwuvi (Southern Paiute)": "traditionnelles",
+  "NWT Métis Nation": "traditionnelles",
+  "Núu-agha-tʉvʉ-pʉ̱ (Ute)": "traditionnelles",
+  "Nʉmʉnʉʉ (Comanche)": "traditionnelles",
+  "O-ga-xpa Ma-zhoⁿ (O-ga-xpa)": "traditionnelles",
+  "Oghuz": "tengrisme",
+  "Oghuz Turks": "tengrisme",
+  "Oirat Confederation": "tengrisme",
+  "Orissa": "hindouisme",
+  "Oromo": "traditionnelles",
+  "Ostrogoths": "catholique",
+  "Other Rus Principalities": "orthodoxe",
+  "Ottoman Empire": "sunnite",
+  "Oyo": "traditionnelles",
+  "Očhéthi Šakówiŋ": "traditionnelles",
+  "Pagan": "bouddhisme",
+  "Palas": "bouddhisme",
+  "Pallavas": "hindouisme",
+  "Papua New Guinea": "traditionnelles",
+  "Papuan": "traditionnelles",
+  "Papuans": "traditionnelles",
+  "Paraguay": "catholique",
+  "Paramas": "hindouisme",
+  "Parhae": "bouddhisme",
+  "Parthia": "zoroastrisme",
+  "Parthian Empire": "zoroastrisme",
+  "Pegu": "bouddhisme",
+  "Peoria": "traditionnelles",
+  "Permians": "traditionnelles",
+  "Persia": [
+   [
+    -600,
+    "zoroastrisme"
+   ],
+   [
+    651,
+    "sunnite"
+   ],
+   [
+    1501,
+    "chiite"
+   ]
+  ],
+  "Peru": "catholique",
+  "Peshemegs": "tengrisme",
+  "Philippines": [
+   [
+    1000,
+    "traditionnelles"
+   ],
+   [
+    1565,
+    "catholique"
+   ]
+  ],
+  "Phrygians": "polytheismes",
+  "Point Peninsula": "traditionnelles",
+  "Poland": [
+   [
+    966,
+    "catholique"
+   ]
+  ],
+  "Poland-Lithuania": "catholique",
+  "Polish–Lithuanian Commonwealth": "catholique",
+  "Portugal": "catholique",
+  "Portuguese Brazil": "catholique",
+  "Portuguese East Africa": "traditionnelles",
+  "Post-Ming Warlords": "chinoises",
+  "Pratiharas": "hindouisme",
+  "Principality of Galicia-Volhynia": "orthodoxe",
+  "Principality of Novgorod": "orthodoxe",
+  "Principality of Vladimir-Suzdal": "orthodoxe",
+  "Proto-Altaic pastoralists": "traditionnelles",
+  "Proto-Slavs": "polytheismes",
+  "Prussia": "protestant",
+  "Ptolemaic Kingdom": "polytheismes",
+  "Pueblos": "traditionnelles",
+  "Puri": "traditionnelles",
+  "Pâri (Pawnee)": "traditionnelles",
+  "Qataban": "polytheismes",
+  "Qin": "chinoises",
+  "Qing Empire": "chinoises",
+  "Quazaq Khanate": "sunnite",
+  "Quebec": "catholique",
+  "Quechua": "traditionnelles",
+  "Queensland (UK)": "protestant",
+  "Rajastan": "hindouisme",
+  "Rajput Clans and Small States": "hindouisme",
+  "Rajput kingdoms": "hindouisme",
+  "Rajputana": "hindouisme",
+  "Rajputs": "hindouisme",
+  "Rashtrakuta": "hindouisme",
+  "Rashtrakuta state": "hindouisme",
+  "Rattanakosin Kingdom": "bouddhisme",
+  "Rhodesia": "traditionnelles",
+  "Rift Valley States": "traditionnelles",
+  "Rio De Oro": "sunnite",
+  "Roman Empire": [
+   [
+    -27,
+    "polytheismes"
+   ],
+   [
+    380,
+    "catholique"
+   ]
+  ],
+  "Romania": "orthodoxe",
+  "Rome": "polytheismes",
+  "Rome (Constantinus)": "polytheismes",
+  "Rome (Diocletianus)": "polytheismes",
+  "Rome (Galerius)": "polytheismes",
+  "Rome (Maximian)": "polytheismes",
+  "Rozwi": "traditionnelles",
+  "Ruanruan": "tengrisme",
+  "Rupert's Land": "traditionnelles",
+  "Russian Empire": "orthodoxe",
+  "Rwanda": "traditionnelles",
+  "Ryazan": "orthodoxe",
+  "Saami": "traditionnelles",
+  "Safavid Empire": "chiite",
+  "Saffarids": "sunnite",
+  "Sahtu Dene and Metis": "traditionnelles",
+  "Saka Kingdom": "hindouisme",
+  "Samanid Empire": "sunnite",
+  "Sami": "traditionnelles",
+  "Samoyèdes": "traditionnelles",
+  "Sasanian dependencies": "zoroastrisme",
+  "Sasanian Empire": "zoroastrisme",
+  "Satavahanihara": "hindouisme",
+  "Sauk and Meskwaki": "traditionnelles",
+  "Scythians": "polytheismes",
+  "Segu": "traditionnelles",
+  "Seleucid Kingdom": "polytheismes",
+  "Seljuk Caliphate": "sunnite",
+  "Seljuk Empire": "sunnite",
+  "Semites": "polytheismes",
+  "Senas": "hindouisme",
+  "Senegal": "sunnite",
+  "Shan states": "bouddhisme",
+  "Shaskanka": "hindouisme",
+  "Shawandasse Tula (Shawanwaki/Shawnee)": "traditionnelles",
+  "Shita Got’ine": "traditionnelles",
+  "Shogun Japan (Kamakura)": "japonaises",
+  "Shona": "traditionnelles",
+  "Shoshone-Bannock": "traditionnelles",
+  "Siberians": "traditionnelles",
+  "Sikhs": "autres",
+  "Silia": "bouddhisme",
+  "Silla": "bouddhisme",
+  "Sind": "sunnite",
+  "Sindh": "sunnite",
+  "Sinic": "chinoises",
+  "Sintashta": "traditionnelles",
+  "Sixteen Kingdoms": "chinoises",
+  "Slavonic tribes": "polytheismes",
+  "Sokoto Caliphate": "sunnite",
+  "Solankis": "hindouisme",
+  "Somalia": "sunnite",
+  "Song Empire": "chinoises",
+  "Songhai": "sunnite",
+  "Soomra Emirate": "islam",
+  "South Africa": "protestant",
+  "South Australia (UK)": "protestant",
+  "Southern Xiongnu": "tengrisme",
+  "Spain": "catholique",
+  "Srivijaya Empire": "bouddhisme",
+  "state societies and Aramaean kingdoms": "polytheismes",
+  "Sui Empire": "chinoises",
+  "Sukhothai": "bouddhisme",
+  "Sultanate of Delhi": "sunnite",
+  "Sultanate of Zanzibar": "islam",
+  "Suren Kingdom": "zoroastrisme",
+  "Sweden": [
+   [
+    0,
+    "polytheismes"
+   ],
+   [
+    1100,
+    "catholique"
+   ],
+   [
+    1527,
+    "protestant"
+   ]
+  ],
+  "Sweden–Norway": "protestant",
+  "Swedes": "polytheismes",
+  "S’atsoyaha (Yuchi)": "traditionnelles",
+  "Taino": "traditionnelles",
+  "Tang Empire": "chinoises",
+  "Tekohá (Guarani)": "traditionnelles",
+  "Tekohá (Ñandeva - Avá Guaraní)": "traditionnelles",
+  "Thai": "traditionnelles",
+  "Thai Kingdoms": "bouddhisme",
+  "Thrace": "polytheismes",
+  "Tibet": "bouddhisme",
+  "Tibetan Empire": [
+   [
+    600,
+    "traditionnelles"
+   ],
+   [
+    779,
+    "bouddhisme"
+   ]
+  ],
+  "Tibetans": "traditionnelles",
+  "Tibeto-Burmanese": "traditionnelles",
+  "Timurid Emirates": "sunnite",
+  "Timurid Empire": "sunnite",
+  "Toba Wei": "bouddhisme",
+  "Tokugawa shogunate": "japonaises",
+  "Touareg": "sunnite",
+  "Transvaal": "protestant",
+  "Tsardom of Muscovy": "orthodoxe",
+  "Tsuu T'ina": "traditionnelles",
+  "Tuareg Nomadic Tribes": "sunnite",
+  "Tuaregs": "sunnite",
+  "Tufan Empire": [
+   [
+    0,
+    "traditionnelles"
+   ],
+   [
+    779,
+    "bouddhisme"
+   ]
+  ],
+  "Tukular Caliphate": "sunnite",
+  "Tungus": "traditionnelles",
+  "Tungusic Tribes": "traditionnelles",
+  "Tunisia": "sunnite",
+  "Turan": "sunnite",
+  "Tłı̨chǫ Ndè": "traditionnelles",
+  "Uganda": "traditionnelles",
+  "Umayyad Caliphate": "sunnite",
+  "United Kingdom": "protestant",
+  "United Kingdom of Great Britain and Ireland": "protestant",
+  "United Provinces of the Río de la Plata": "catholique",
+  "United States": "protestant",
+  "United States of America": "protestant",
+  "Ur": "polytheismes",
+  "Urartu": "polytheismes",
+  "Uru": "traditionnelles",
+  "Uruguay": "catholique",
+  "Uyghurs": [
+   [
+    600,
+    "tengrisme"
+   ],
+   [
+    762,
+    "autres"
+   ]
+  ],
+  "Vakataka": "hindouisme",
+  "Valdivia": "traditionnelles",
+  "Vandals": "catholique",
+  "Vazimba": "traditionnelles",
+  "Vedic Aryans": "hindouisme",
+  "Venezuela": "catholique",
+  "Veps": "polytheismes",
+  "Viceroyalty of Brazil": "catholique",
+  "Viceroyalty of New Granada": "catholique",
+  "Viceroyalty of New Spain": "catholique",
+  "Viceroyalty of Peru": "catholique",
+  "Viceroyalty of the Río de la Plata": "catholique",
+  "Victoria (UK)": "protestant",
+  "Vijayanagara": "hindouisme",
+  "Visigothic Kingdom": "catholique",
+  "Visigoths": "catholique",
+  "Volga Bulgars": [
+   [
+    600,
+    "tengrisme"
+   ],
+   [
+    922,
+    "sunnite"
+   ]
+  ],
+  "Wabanaki (Dawnland Confederacy)": "traditionnelles",
+  "Wadai": "sunnite",
+  "Wadai Empire": "sunnite",
+  "Wallmapu (Mapuche)": "traditionnelles",
+  "Wari": "traditionnelles",
+  "Watassid Morocco": "sunnite",
+  "Wattasid Caliphate": "sunnite",
+  "West Francia": "catholique",
+  "Western Australia (UK)": "protestant",
+  "Western Chalukyas": "hindouisme",
+  "Western Gokturk Khaganate": "tengrisme",
+  "Western Roman Empire": "catholique",
+  "White Horde": "sunnite",
+  "Wu": "chinoises",
+  "Xia": "chinoises",
+  "Xinjiang": "sunnite",
+  "Xiongnu": "tengrisme",
+  "Xixia": "bouddhisme",
+  "Yamato": "japonaises",
+  "Yanomami": "traditionnelles",
+  "Yayoi": "japonaises",
+  "Yeke": "traditionnelles",
+  "Yemen": "islam",
+  "Yuezhi": "traditionnelles",
+  "Yup’ik/Cup’ik": "traditionnelles",
+  "Zanzibar": "islam",
+  "Zayyanid Caliphate": "sunnite",
+  "Zhangzhung Kingdom": "traditionnelles",
+  "Zhoa": "chinoises",
+  "Zhou states": "chinoises",
+  "Đại Việt": [
+   [
+    968,
+    "bouddhisme"
+   ],
+   [
+    1428,
+    "chinoises"
+   ]
+  ],
+  "ᒋᑦ ᐊᔅᒋᓄᐤ St'aschinuw (Naskapi)": "traditionnelles",
+  "ᏣᎳᎫᏪᏘᏱ Tsalaguwetiyi (Cherokee, East)": "traditionnelles",
+  "𐓏𐒰𐓓𐒰𐓓𐒷  𐒼𐓂𐓊𐒻  𐓆𐒻𐒿𐒷  𐓀𐒰^𐓓𐒰^(Osage)": "traditionnelles"
+ },
+ "patterns": [
+  [
+   "hunter|gatherer|forager|fishers|fichers|farmers|pastoral|nomad|tribes|peoples|cultures?\\b|chiefdoms|city-states and",
+   "traditionnelles"
+  ],
+  [
+   "^(Aaniiih|Abnaki|Ainu|Anasazi|Apache|Arapaho|Arrernte|Assiniboin|Athaba[sk][ck]an|Aztec Empire|Beothuk|Bidjara|Blackfoot|Caddo|Catawba|Cherokee|Chickasaw|Chiricahua|Choctaw|Chukchi|Coahuiltec|Comanche|Cree|Crow|Dorset|Enets|Erie|Eyaq|Guachichiles|Hopewell Culture|Huari Empire|Huron|Illinois|Inca Empire|Iningai|Inupiaq|Iowa|Iroquois|Itelmen|Kalaamaya|Kamilaroi|Kiowa|Kokatha|Koryaks|Mardu|Mayas|Mescalero|Mirning|Mogollon|Montagnais Innu|Muskogee|Naskapi Innu|Natchez|Navaho|Ngaanyatjarra|Nganasan|Ngatatjara|Northern Paiute|Nyanganyatjara|Nyangumarda|Obiwa|Osage|Pawnee|Pintupi|Pomo|Potawatomi|Quapaw|Sahtu|Samis|Santee|Sámi|Shawnee|Shoshoni|Southern Paiute|Suspiaq|T'atsaot'ine|Teton|Thule|Tiahuanaco Empire|Tlinoit|Tonkawa|Tupis|Ute|Warlpiri|Warumungu|Watjarri|Wawula|Wichita|Wiradjuri|Wirangu|Yankontai|Yankton|Yup'ik & Cup'ik|Zacatecs)$",
+   "traditionnelles"
+  ]
+ ]
+}

@@ -196,6 +196,10 @@ body.panel-hidden #panel { transform: translateX(calc(-100% - 20px)); }
 .fiche-shares .share.has-detail { text-decoration: underline dotted rgba(255, 255, 255, 0.35); text-underline-offset: 3px; cursor: help; }
 .fiche-shares .share-sep { color: var(--muted); }
 .fiche-shares .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.tb-views { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
+.tb-views button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+.tb-views button.active { background: var(--accent); color: #1a1a1a; font-weight: 700; }
+.tb-views button:disabled { opacity: 0.4; cursor: not-allowed; }
 #country p { padding: 0 14px; margin: 8px 0 0; }
 
 /* ---------- frise du bas ---------- */
@@ -203,7 +207,7 @@ body.panel-hidden #panel { transform: translateX(calc(-100% - 20px)); }
   position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 5;
   display: flex; gap: 18px; padding: 8px 12px; align-items: center; max-width: calc(100% - 20px); flex-wrap: wrap; justify-content: center;
 }
-.tb-block { display: flex; align-items: center; gap: 7px; }
+.tb-block { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center; }
 .tb-title { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
 .tb-range { width: min(360px, 50vw); accent-color: var(--accent); }
 .tb-value { min-width: 110px; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -246,6 +250,9 @@ body.panel-hidden #panel { transform: translateX(calc(-100% - 20px)); }
   #side { top: auto; bottom: 6px; left: 6px; right: 6px; width: auto; max-height: 42%; }
   body:not(.panel-hidden) #side, body:not(.panel-hidden) #timebar { display: none; } /* panneau ouvert : il prend tout l'écran */
   #btn-links { padding: 8px 9px; }
-  #timebar { bottom: 70px; }
+  #timebar { bottom: 70px; left: 8px; right: 8px; transform: none; max-width: none; }
   .tb-range { width: 40vw; }
+  .tb-value { min-width: 0; }
+  .tb-block .tb-title { display: none; }
+  .tb-views { flex-basis: 100%; justify-content: center; }
 }

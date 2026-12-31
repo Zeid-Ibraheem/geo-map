@@ -359,6 +359,54 @@ export function historyLayers(palette, font) {
   ];
 }
 
+/**
+ * Couleur des frontières historiques selon la vue choisie :
+ * « states » une couleur par État, « empires » la couleur de l'empire dont dépend le territoire,
+ * « religions » la religion dominante. Sans nom (territoire inconnu) : transparent.
+ */
+export const HISTORY_NEUTRAL = "#4a4e58";
+
+export function historyFill(viewId, views, palette, noDataColor) {
+  const unnamed = ["==", ["coalesce", ["get", "NAME"], ""], ""];
+  const byIndex = (prop) => {
+    const m = ["match", ["get", prop]];
+    palette.forEach((color, i) => m.push(i, color));
+    m.push(palette[0]);
+    return m;
+  };
+  if (viewId === "empires") {
+    const colors = Object.entries(views?.empires?.colors ?? {});
+    const known = colors.length ? ["match", ["get", "e"], ...colors.flat(), byIndex("ec")] : byIndex("ec");
+    return ["case", ["==", ["coalesce", ["get", "e"], ""], ""], "rgba(0,0,0,0)",
+      ["==", ["get", "ei"], 1], known, HISTORY_NEUTRAL];
+  }
+  if (viewId === "religions") {
+    const families = Object.entries(views?.religions?.families ?? {}).flatMap(([k, f]) => [k, f.color]);
+    return ["case", unnamed, "rgba(0,0,0,0)", families.length ? ["match", ["get", "r"], ...families, noDataColor] : noDataColor];
+  }
+  return byIndex("c");
+}
+
+/** Lignes de légende des frontières : empires ou religions présents, les plus étendus d'abord. */
+export function historyEntries(features, viewId, views, palette, limit = 10) {
+  if (viewId !== "empires" && viewId !== "religions") return [];
+  const prop = viewId === "empires" ? "e" : "r";
+  const area = new Map();
+  for (const f of features ?? []) {
+    const key = f.properties?.[prop];
+    if (!key || (viewId === "empires" && f.properties.ei !== 1)) continue;
+    area.set(key, (area.get(key) ?? 0) + (f.properties.a ?? 0));
+  }
+  const colorOf = (key, f) => viewId === "religions"
+    ? views.religions.families[key]?.color
+    : views.empires.colors?.[key] ?? palette[(f?.properties.ec ?? 0) % palette.length];
+  const firstOf = new Map((features ?? []).map((f) => [f.properties?.[prop], f]));
+  return [...area].sort((x, y) => y[1] - x[1]).slice(0, limit).map(([key]) => ({
+    label: viewId === "religions" ? views.religions.families[key]?.label ?? key : key,
+    color: colorOf(key, firstOf.get(key)),
+  }));
+}
+
 /** Ce qu'affiche la légende pour une couche : une ligne par couleur utilisée. */
 export function legendEntries(overlay) {
   const s = overlay.style;

@@ -310,5 +310,70 @@ def stable_index(text: str | None, modulo: int) -> int:
     return sum(ord(ch) * (i + 1) for i, ch in enumerate(text or "")) % modulo
 
 
+def area_km2(geom: dict | None) -> float:
+    """Surface approchée sur la sphère (assez précis pour classer des pays par taille)."""
+    if not geom or geom.get("type") not in ("Polygon", "MultiPolygon"):
+        return 0.0
+    polygons = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+
+    def ring(r):
+        return abs(sum((x2 - x1) * (math.sin(math.radians(y1)) + math.sin(math.radians(y2)))
+                       for (x1, y1, *_), (x2, y2, *_) in zip(r, r[1:])) / 2)
+
+    rad2 = sum(ring(p[0]) - sum(ring(h) for h in p[1:]) for p in polygons if p)
+    return rad2 * math.pi / 180 * 6371.0 ** 2
+
+
+def history_year(key: str) -> int:
+    """« bc500 » → -500, « 1914 » → 1914."""
+    return -int(key[2:]) if key.startswith("bc") else int(key)
+
+
+class ReligionTable:
+    """Religion dominante d'un État historique, d'après static-data/religions-historiques.json."""
+
+    def __init__(self, table: dict, max_year: int | None = None):
+        self.names = table.get("names", {})
+        self.patterns = [(re.compile(rx, re.I), family) for rx, family in table.get("patterns", [])]
+        self.max_year = max_year  # après cette année, pas de classement (voir l'indicateur actuel)
+
+    def family(self, name: str | None, year: int) -> str | None:
+        if not name or (self.max_year is not None and year > self.max_year):
+            return None
+        rule = self.names.get(name)
+        if rule is None:
+            return next((family for rx, family in self.patterns if rx.search(name)), None)
+        if isinstance(rule, str):
+            return rule
+        current = rule[0][1]  # avant la première date : la première religion connue
+        for start, family in rule:
+            if year >= start:
+                current = family
+        return current
+
+
+def empire_of(props: dict, empires: dict) -> str:
+    """Empire ou État dont dépend le territoire (en français quand on le connaît), sinon lui-même."""
+    aliases, ignore = empires.get("aliases", {}), set(empires.get("ignore", []))
+    name, ruler = props.get("NAME") or "", props.get("SUBJECTO")
+    if ruler and ruler != name and ruler not in ignore:
+        return aliases.get(ruler, ruler)
+    return aliases.get(name, name)
+
+
+def flag_empires(features: list[Feature], known: set[str]) -> None:
+    """« ei » = 1 pour les territoires d'un empire : il en compte au moins deux cette année-là,
+    ou c'est un empire connu du catalogue. Les autres États restent neutres dans la vue « Empires »."""
+    counts: dict[str, int] = {}
+    for f in features:
+        e = f["properties"].get("e")
+        if e:
+            counts[e] = counts.get(e, 0) + 1
+    for f in features:
+        e = f["properties"].get("e")
+        if e and (counts[e] >= 2 or e in known):
+            f["properties"]["ei"] = 1
+
+
 def feature_collection(features: list[Feature]) -> dict:
     return {"type": "FeatureCollection", "features": features}

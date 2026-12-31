@@ -8,8 +8,9 @@ export function yearLabel(key) {
 }
 
 /**
- * @param state   {history: année|null, showHistory, date, showDate, years}
- * @param actions {onYear(année), onDate(date)}
+ * @param state   {history: année|null, showHistory, date, showDate, years,
+ *                 views: [{id, title, disabled, hint}], historyView}
+ * @param actions {onYear(année), onDate(date), onPlay(), onView(id)}
  */
 export function renderTimebar(root, state, actions) {
   const parts = [];
@@ -23,6 +24,9 @@ export function renderTimebar(root, state, actions) {
         <button class="icon-btn" data-step="1" title="Date suivante">›</button>
         <button class="icon-btn" data-play title="Lecture">${state.playing ? "❚❚" : "▶"}</button>
         <span class="tb-value">${yearLabel(state.years[i])}</span>
+        ${state.views?.length ? `<span class="tb-views" role="group" aria-label="Couleurs">${state.views.map((v) => `
+          <button data-view="${v.id}" class="${v.id === state.historyView ? "active" : ""}" ${v.disabled ? "disabled" : ""}
+            title="${v.hint ?? ""}">${v.title}</button>`).join("")}</span>` : ""}
       </div>`);
   }
   if (state.showDate) {
@@ -45,6 +49,7 @@ export function renderTimebar(root, state, actions) {
     actions.onYear(state.years[i]);
   }));
   root.querySelector("[data-play]")?.addEventListener("click", () => actions.onPlay());
+  root.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => actions.onView?.(b.dataset.view)));
   const dateInput = root.querySelector(".tb-date");
   dateInput?.addEventListener("change", () => dateInput.value && actions.onDate(dateInput.value));
   root.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {

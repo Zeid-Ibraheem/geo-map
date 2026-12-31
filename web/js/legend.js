@@ -49,11 +49,22 @@ function overlayHtml(overlay) {
     </section>`;
 }
 
-function historyHtml(year, palette) {
+/**
+ * Frontières historiques. view : {id, title, description}, entries : [{label, color}] (empires ou
+ * religions présents cette année-là, les plus étendus d'abord).
+ */
+function historyHtml(year, palette, view, entries, noDataColor) {
+  const title = `${view?.id === "religions" ? "Religions" : view?.id === "empires" ? "Empires" : "Frontières"} en ${yearLabel(year)}`;
+  const rows = entries?.length
+    ? entries.map((e) => `<div class="legend-row">${swatchHtml({ type: "fill", color: e.color })}${escapeHtml(e.label)}</div>`).join("")
+    : `<div class="legend-row"><span class="palette-bar">${palette.slice(0, 6).map((c) => `<span style="background:${c}"></span>`).join("")}</span>Une couleur par État</div>`;
   return `
     <section>
-      <div class="legend-title">Frontières en ${escapeHtml(yearLabel(year))}</div>
-      <div class="legend-row"><span class="palette-bar">${palette.slice(0, 6).map((c) => `<span style="background:${c}"></span>`).join("")}</span>Une couleur par État ou empire</div>
+      <div class="legend-title">${escapeHtml(title)}</div>
+      ${rows}
+      ${view?.id === "empires" ? `<div class="legend-row">${swatchHtml({ type: "fill", color: "#4a4e58" })}Autres États</div>` : ""}
+      ${view?.id === "religions" ? `<div class="legend-row">${swatchHtml({ type: "fill", color: noDataColor })}Non classé</div>` : ""}
+      ${view?.description ? `<div class="legend-note">${escapeHtml(view.description)}</div>` : ""}
     </section>`;
 }
 
@@ -63,7 +74,7 @@ function historyHtml(year, palette) {
 export function renderLegend(root, state, onToggle) {
   const parts = [];
   if (state.indicator && state.scale) parts.push(indicatorHtml(state.indicator, state.scale, state.noDataColor));
-  if (state.history) parts.push(historyHtml(state.history, state.palette));
+  if (state.history) parts.push(historyHtml(state.history, state.palette, state.historyView, state.historyEntries, state.noDataColor));
   for (const ov of state.overlays) parts.push(overlayHtml(ov));
   root.hidden = parts.length === 0;
   if (!parts.length) return;

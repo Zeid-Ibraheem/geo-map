@@ -11,7 +11,7 @@ import { buildPanel } from "./panel.js";
 import { bindSearch, indexFeatures } from "./search.js";
 import { buildHash, parseHash, yesterdayUtc } from "./state.js";
 import {
-  LAYER, RANK, clickableLayerId, composeStyle, datedTiles, glyphUrl, historyLayers, labelFont,
+  LAYER, RANK, clickableLayerId, composeStyle, datedTiles, glyphUrl, historyEntries, historyFill, historyLayers, labelFont,
   opacityProperty, overlayLayers, overlaySource,
 } from "./styles.js";
 import { renderTimebar, yearLabel } from "./timebar.js";
@@ -116,6 +116,7 @@ async function start() {
     indicator: hash.indicator && stats[hash.indicator] ? hash.indicator : null,
     layers: new Set(),
     history: hash.history && years.includes(hash.history) ? hash.history : null,
+    historyView: catalog.history?.views?.[hash.historyView] ? hash.historyView : "states",
     date: hash.date && hash.date <= maxDate ? hash.date : maxDate,
     legendCollapsed: window.innerWidth < 700,
     country: null,
@@ -257,6 +258,7 @@ async function start() {
       map.addSource("history", { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: catalog.history.attribution });
       for (const layer of historyLayers(catalog.map.history_palette, font)) addLayerAt(layer, RANK.history);
       historyReady = true;
+      applyHistoryView(state.historyView);
     }
     state.history = year;
     state.lastHistory = year;
@@ -265,10 +267,38 @@ async function start() {
     refresh();
     try {
       if (!historyCache.has(year)) historyCache.set(year, await fetchJson(`data/history/${year}.json`));
-      if (state.history === year) map.getSource("history").setData(historyCache.get(year));
+      if (state.history === year) {
+        map.getSource("history").setData(historyCache.get(year));
+        if (state.historyView === "religions" && !religionsAvailable(year)) applyHistoryView("states");
+        refreshLegend();
+      }
     } catch {
       toast(`Frontières de ${yearLabel(year)} : chargement impossible`, "error");
     }
+  }
+
+  // ---------- couleurs des frontières : États, empires, religions ----------
+  const historyViews = catalog.history?.views ?? {};
+  const religionsMaxYear = historyViews.religions?.max_year ?? 1914;
+  const yearNumber = (key) => (key.startsWith("bc") ? -Number(key.slice(2)) : Number(key));
+  function religionsAvailable(year) {
+    return !!historyViews.religions && yearNumber(year) <= religionsMaxYear;
+  }
+  function applyHistoryView(viewId) {
+    state.historyView = historyViews[viewId] ? viewId : "states";
+    if (map.getLayer(LAYER.history)) {
+      map.setPaintProperty(LAYER.history, "fill-color",
+        historyFill(state.historyView, historyViews, catalog.map.history_palette, catalog.map.colors.no_data));
+      map.setPaintProperty(LAYER.history, "fill-opacity", state.historyView === "states" ? 0.42 : 0.62);
+    }
+    refresh();
+  }
+  function timebarViews() {
+    return Object.entries(historyViews).map(([id, v]) => ({
+      id, title: v.title,
+      disabled: id === "religions" && state.history && !religionsAvailable(state.history),
+      hint: id === "religions" ? `Jusqu'en ${religionsMaxYear}. Après : indicateur « Religion majoritaire ».` : v.description ?? "",
+    }));
   }
 
   let playTimer = null;
@@ -366,6 +396,10 @@ async function start() {
       noDataColor: catalog.map.colors.no_data,
       overlays: catalog.overlays.filter((o) => state.layers.has(o.id)),
       history: state.history,
+      historyView: state.history ? { id: state.historyView, ...historyViews[state.historyView] } : null,
+      historyEntries: state.history
+        ? historyEntries(historyCache.get(state.history)?.features, state.historyView, historyViews, catalog.map.history_palette)
+        : [],
       palette: catalog.map.history_palette,
       collapsed: state.legendCollapsed,
     }, () => {
@@ -380,12 +414,14 @@ async function start() {
     renderTimebar($("#timebar"), {
       showHistory: !!state.history,
       history: state.history,
+      views: timebarViews(),
+      historyView: state.historyView,
       years,
       playing: !!playTimer,
       showDate: !!(datedBase || datedLayer),
       date: state.date,
       maxDate,
-    }, { onYear: setHistory, onDate: setDate, onPlay: togglePlay });
+    }, { onYear: setHistory, onDate: setDate, onPlay: togglePlay, onView: applyHistoryView });
   }
 
   function currentHash() {
@@ -397,6 +433,7 @@ async function start() {
       indicator: state.indicator,
       layers: [...state.layers],
       history: state.history,
+      historyView: state.historyView === "states" ? null : state.historyView,
       date: state.date === maxDate ? null : state.date,
     });
   }
@@ -452,7 +489,9 @@ async function start() {
     for (const id of wanted) if (!state.layers.has(id)) setOverlay(id, true);
     applyIndicator(preset.indicator ?? null);
     if (preset.base) applyBase(preset.base);
+    state.historyView = historyViews[preset.history_view] ? preset.history_view : "states";
     setHistory(preset.history && years.includes(preset.history) ? preset.history : null);
+    applyHistoryView(state.historyView);
     panel.openGroupsOf(wanted);
     chip.classList.add("active");
   });
@@ -524,7 +563,11 @@ async function start() {
     const p = feature.properties;
     if (layerId === LAYER.hit) return openCountry(p);
     const html = layerId === LAYER.history
-      ? popupHtml(p.NAME, [["Dépend de", p.SUBJECTO ?? "—"], ["Date", yearLabel(state.history)]])
+      ? popupHtml(p.NAME, [
+        ["Empire", p.e && p.e !== p.NAME ? p.e : "—"],
+        ["Religion dominante", historyViews.religions?.families?.[p.r]?.label ?? "—"],
+        ["Date", yearLabel(state.history)],
+      ])
       : overlayPopup(catalog.overlays.find((o) => clickableLayerId(o) === layerId), p);
     new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setHTML(html).addTo(map);
   });
