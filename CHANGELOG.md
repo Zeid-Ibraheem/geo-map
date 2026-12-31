@@ -4,6 +4,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros : [v
 
 ## [Non publié]
 
+## [0.5.0] - 2026-12-31
+
 ### Ajouté
 - Religions aujourd'hui : part des chrétiens, musulmans, sans religion, hindous, bouddhistes, juifs et autres religions dans chaque pays (Pew 2020), et carte de la religion majoritaire.
 - Peuples : composition ethnique de chaque pays dans sa fiche, et part du groupe majoritaire (CIA World Factbook, dernière édition).
