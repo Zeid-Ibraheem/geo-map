@@ -17,13 +17,16 @@ const HEAT_GRADIENT = "linear-gradient(90deg, #5a0b2e, #b5172d, #ff6a00, #ffd23f
 
 function indicatorHtml(indicator, scale, noDataColor) {
   const fmt = (v) => formatValue(v, indicator.format, indicator.unit);
-  const years = scale.years ? (scale.years[0] === scale.years[1] ? `${scale.years[0]}` : `${scale.years[0]}–${scale.years[1]}`) : "?";
+  const years = scale.years ? (scale.years[0] === scale.years[1] ? `${scale.years[0]}` : `${scale.years[0]}–${scale.years[1]}`) : null;
+  const rows = scale.kind === "category"
+    ? scale.categories.map((c) => `<div class="legend-row">${swatchHtml({ type: "fill", color: c.color })}${escapeHtml(c.label)} <span class="muted-text">· ${c.count}</span></div>`)
+    : scale.ranges.map((r) => `<div class="legend-row">${swatchHtml({ type: "fill", color: r.color })}${escapeHtml(fmt(r.from))} → ${escapeHtml(fmt(r.to))}</div>`);
   return `
     <section>
       <div class="legend-title">${escapeHtml(indicator.title)}</div>
-      ${scale.ranges.map((r) => `<div class="legend-row">${swatchHtml({ type: "fill", color: r.color })}${escapeHtml(fmt(r.from))} → ${escapeHtml(fmt(r.to))}</div>`).join("")}
-      <div class="legend-row">${swatchHtml({ type: "fill", color: noDataColor })}Pas de donnée</div>
-      <div class="legend-note">${scale.count} pays · ${escapeHtml(years)} · ${escapeHtml(indicator.attribution)}</div>
+      ${rows.join("")}
+      <div class="legend-row">${swatchHtml({ type: "fill", color: noDataColor })}${escapeHtml(indicator.no_data_label ?? "Pas de donnée")}</div>
+      <div class="legend-note">${scale.count} pays${years ? ` · ${escapeHtml(years)}` : ""} · ${escapeHtml(indicator.attribution)}</div>
     </section>`;
 }
 

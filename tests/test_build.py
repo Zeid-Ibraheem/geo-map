@@ -351,5 +351,78 @@ class IndicatorTests(unittest.TestCase):
         self.assertEqual(sum(v["v"] for v in deployed.values()), 4012)
 
 
+class ProfileTests(unittest.TestCase):
+    """Peuples, religions en détail (CIA) et colonisation (COLDAT)."""
+
+    WORDS = {"hausa": "Haoussas", "other": "autres", "arab": "Arabes", "muslim": "musulmans", "christian": "chrétiens"}
+
+    def test_shares_with_year_ranges_and_translation(self):
+        from geomap.profiles import parse_shares
+        out = parse_shares("Hausa 30%, Yoruba 15.5%, Arab 75-80%, other <1% (2018 est.)", self.WORDS)
+        self.assertEqual(out["year"], 2018)
+        self.assertEqual(out["items"], [
+            {"n": "Haoussas", "p": "30", "v": 30.0}, {"n": "Yoruba", "p": "15.5", "v": 15.5},
+            {"n": "Arabes", "p": "75-80", "v": 77.5}, {"n": "autres", "p": "<1", "v": 1.0}])
+
+    def test_shares_keep_detail_and_html_entities(self):
+        from geomap.profiles import parse_shares
+        out = parse_shares("Muslim (official) 95-98% (Shia 61-64%, Sunni 29-34%), C&ocirc;te 1%", self.WORDS,
+                           detail_words={"Shia": "chiites", "Sunni": "sunnites", "official": "officielle"})
+        self.assertEqual(out["items"][0], {"n": "musulmans", "d": "officielle; chiites 61-64%, sunnites 29-34%", "p": "95-98", "v": 96.5})
+        self.assertEqual(out["items"][1]["n"], "Côte")
+        # le pourcentage est dans la parenthèse : ce n'est pas la part du groupe
+        inner = parse_shares("Muslim (citizens are 85-90% Sunni)", self.WORDS)
+        self.assertEqual(inner["items"], [{"n": "musulmans", "d": "citizens are 85-90% Sunni"}])
+
+    def test_top_group_skips_other(self):
+        from geomap.profiles import parse_shares, top_group
+        out = parse_shares("other 60%, Hausa 30%", self.WORDS)
+        self.assertEqual(top_group(out)["n"], "Haoussas")
+
+    def test_factbook_zip(self):
+        import io
+        import json
+        import zipfile
+        from geomap.profiles import factbook_profiles
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("factbook.json-abc/africa/ni.json", json.dumps({"People and Society": {
+                "Ethnic groups": {"text": "Hausa 30%, other 70% (2018 est.)"}, "Religions": {"text": "Muslim 53.5%, Christian 45.9%"}}}))
+            z.writestr("factbook.json-abc/africa/xx.json", "{}")
+        out = factbook_profiles(buf.getvalue(), {"africa/ni": "NGA"}, {"ethnies": self.WORDS, "religions": self.WORDS})
+        self.assertEqual(list(out), ["NGA"])
+        self.assertEqual(out["NGA"]["ethnie_majoritaire"], {"n": "Haoussas", "v": 30.0, "y": 2018})
+        self.assertEqual(out["NGA"]["religions"]["items"][1]["n"], "chrétiens")
+
+    def test_colonial_periods(self):
+        from geomap.profiles import colonial_profiles
+        text = ("country,col.britain,col.france,colstart.britain_mean,colend.britain_mean,colstart.france_mean,colend.france_mean,colstart.france_max,colend.france_max\n"
+                "Cameroon,1,1,1916,1961,1922,1960,NA,NA\nAlgeria,0,1,NA,NA,NA,NA,1848,1962\nFrance,0,0,NA,NA,NA,NA,NA,NA\n")
+        out = colonial_profiles(text, {"Cameroon": "CMR", "Algeria": "DZA", "France": "FRA"}, {"britain": {}, "france": {}})
+        self.assertEqual(out["CMR"]["colonisation"], [{"e": "britain", "de": 1916, "a": 1961}, {"e": "france", "de": 1922, "a": 1960}])
+        self.assertEqual(out["CMR"]["colonisateur"], "britain")
+        self.assertEqual(out["CMR"]["annees_coloniales"], 45)  # années communes comptées une fois
+        self.assertEqual(out["DZA"]["colonisation"], [{"e": "france", "de": 1848, "a": 1962}])  # repli sur « _max »
+        self.assertNotIn("FRA", out)
+
+
+class DerivedIndicatorTests(unittest.TestCase):
+    def test_largest_and_profile_fields(self):
+        from geomap.indicators import from_profiles, largest_of
+        computed = {"christians": {"FRA": {"v": 46.5, "y": 2020}, "IDN": {"v": 10.0, "y": 2020}},
+                    "muslims": {"FRA": {"v": 9.1, "y": 2020}, "IDN": {"v": 87.0, "y": 2020}}}
+        self.assertEqual(largest_of(computed, ["christians", "muslims"]),
+                         {"FRA": {"v": "christians", "y": 2020, "p": 46.5}, "IDN": {"v": "muslims", "y": 2020, "p": 87.0}})
+        profiles = {"RUS": {"ethnie_majoritaire": {"n": "Russes", "v": 77.7, "y": 2010}, "colonisateur": None},
+                    "DZA": {"colonisateur": "france"}}
+        self.assertEqual(from_profiles(profiles, "ethnie_majoritaire"), {"RUS": {"v": 77.7, "y": 2010, "n": "Russes"}})
+        self.assertEqual(from_profiles(profiles, "colonisateur"), {"DZA": {"v": "france", "y": None}})
+
+    def test_owid_value_column_by_position(self):
+        from geomap.indicators import parse_table
+        text = "Entity,Code,Year,Share of the population who are Muslims\nFrance,FRA,2010,6.6\nFrance,FRA,2020,9.1\nWorld,OWID_WRL,2020,25.6\n"
+        self.assertEqual(parse_table(text, {"iso": "Code", "year": "Year", "value": 3}), {"FRA": {"v": 9.1, "y": 2020}})
+
+
 if __name__ == "__main__":
     unittest.main()

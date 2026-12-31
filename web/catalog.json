@@ -678,6 +678,194 @@
       "format": "decimal",
       "unit": "%",
       "attribution": "Banque mondiale"
+    },
+    {
+      "id": "religion_major",
+      "title": "Religion majoritaire",
+      "group": "Religions",
+      "provider": "largest",
+      "of": [
+        "christians",
+        "muslims",
+        "unaffiliated",
+        "hindus",
+        "buddhists",
+        "jews",
+        "other_religions"
+      ],
+      "format": "category",
+      "categories": {
+        "christians": {
+          "label": "Chrétiens",
+          "color": "#5b8def"
+        },
+        "muslims": {
+          "label": "Musulmans",
+          "color": "#2e9e57"
+        },
+        "unaffiliated": {
+          "label": "Sans religion",
+          "color": "#9aa0ab"
+        },
+        "hindus": {
+          "label": "Hindous",
+          "color": "#f28c28"
+        },
+        "buddhists": {
+          "label": "Bouddhistes",
+          "color": "#f5c542"
+        },
+        "jews": {
+          "label": "Juifs",
+          "color": "#a8dadc"
+        },
+        "other_religions": {
+          "label": "Autres religions",
+          "color": "#cdb4db"
+        }
+      },
+      "description": "Le plus grand groupe religieux du pays en 2020 (pas forcément plus de la moitié).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "christians",
+      "title": "Chrétiens (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=christians&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "muslims",
+      "title": "Musulmans (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=muslims&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "unaffiliated",
+      "title": "Sans religion (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=religiously_unaffiliated&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "hindus",
+      "title": "Hindous (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=hindus&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "buddhists",
+      "title": "Bouddhistes (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=buddhists&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "jews",
+      "title": "Juifs (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=jews&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "other_religions",
+      "title": "Autres religions (% de la population)",
+      "group": "Religions",
+      "provider": "table",
+      "url": "https://ourworldindata.org/grapher/religious-composition.csv?v=1&csvType=full&useColumnShortNames=false&religion=other_religions&indicator=share",
+      "max_age_days": 90,
+      "iso": "Code",
+      "year": "Year",
+      "value": 3,
+      "format": "decimal",
+      "unit": "%",
+      "description": "Estimations 2020 du Pew Research Center (recensements et enquêtes).",
+      "attribution": "Pew Research Center (2025), via Our World in Data"
+    },
+    {
+      "id": "ethnic_majority",
+      "title": "Groupe ethnique majoritaire (%)",
+      "group": "Peuples",
+      "provider": "profile",
+      "field": "ethnie_majoritaire",
+      "format": "decimal",
+      "unit": "%",
+      "description": "Part du plus grand groupe ethnique ou national. Faible = pays très divers (Nigeria, Cameroun…).",
+      "attribution": "CIA World Factbook (édition finale, 2026)"
+    },
+    {
+      "id": "colonizer",
+      "title": "Dernier colonisateur européen",
+      "group": "Histoire",
+      "provider": "profile",
+      "field": "colonisateur",
+      "format": "category",
+      "categories": "colonial",
+      "description": "Dernière puissance européenne qui a colonisé le pays par la mer (8 pays couverts : Royaume-Uni, France, Espagne, Portugal, Pays-Bas, Belgique, Italie, Allemagne).",
+      "attribution": "COLDAT, B. Becker (2019)",
+      "no_data_label": "Pas de colonisation européenne d'outre-mer (selon COLDAT)"
+    },
+    {
+      "id": "colonial_years",
+      "title": "Années sous domination coloniale européenne",
+      "group": "Histoire",
+      "provider": "profile",
+      "field": "annees_coloniales",
+      "format": "integer",
+      "unit": "ans",
+      "description": "Nombre d'années où au moins une puissance européenne d'outre-mer a dominé le pays.",
+      "attribution": "COLDAT, B. Becker (2019)",
+      "no_data_label": "Pas de colonisation européenne d'outre-mer (selon COLDAT)"
     }
   ],
   "overlays": [
@@ -3015,6 +3203,15 @@
       "base": "plan"
     },
     {
+      "id": "religions",
+      "title": "Religions",
+      "layers": [
+        "sea_names"
+      ],
+      "indicator": "religion_major",
+      "base": "plan"
+    },
+    {
       "id": "histoire",
       "title": "Histoire",
       "layers": [],
@@ -3115,5 +3312,53 @@
   "search": {
     "geocoder": "https://photon.komoot.io/api/?q={q}&lang=fr&limit=6",
     "attribution": "Photon (Komoot) – OpenStreetMap"
+  },
+  "profiles": {
+    "description": "Fiche de chaque pays : peuples et religions en détail, colonisation européenne.",
+    "translations": "static-data/traductions.json",
+    "factbook": {
+      "url": "https://codeload.github.com/factbook/factbook.json/zip/144d6977b2b01ac1cbd220de754c0a005616760b",
+      "codes": "static-data/factbook-codes.json",
+      "attribution": "CIA World Factbook, dernière édition avant sa fermeture (février 2026), domaine public"
+    },
+    "colonial": {
+      "path": "static-data/coldat-colonies.csv",
+      "names": "static-data/country-codes.json",
+      "empires": {
+        "britain": {
+          "label": "Royaume-Uni",
+          "color": "#e5677d"
+        },
+        "france": {
+          "label": "France",
+          "color": "#4c7bd9"
+        },
+        "spain": {
+          "label": "Espagne",
+          "color": "#f2c14e"
+        },
+        "portugal": {
+          "label": "Portugal",
+          "color": "#3aa76d"
+        },
+        "netherlands": {
+          "label": "Pays-Bas",
+          "color": "#f08c3a"
+        },
+        "belgium": {
+          "label": "Belgique",
+          "color": "#a0522d"
+        },
+        "italy": {
+          "label": "Italie",
+          "color": "#8fd694"
+        },
+        "germany": {
+          "label": "Allemagne",
+          "color": "#9e9e9e"
+        }
+      },
+      "attribution": "COLDAT, B. Becker (2019), CC0"
+    }
   }
 }

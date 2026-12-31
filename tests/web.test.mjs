@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { buildScale, classify, computeBreaks, fillColorExpression, pickColors } from "../web/js/choropleth.js";
-import { alliancesOf, countryProfile, flagEmoji, rankOf } from "../web/js/country.js";
+import { buildCategoryScale, buildScale, categoriesOf, classify, computeBreaks, fillColorExpression, pickColors } from "../web/js/choropleth.js";
+import { alliancesOf, countryProfile, flagEmoji, profileHtml, rankOf, valueText } from "../web/js/country.js";
 import { formatValue } from "../web/js/format.js";
 import { parseIconId } from "../web/js/icons.js";
 import { fillTemplate, followsView } from "../web/js/links.js";
@@ -233,3 +233,38 @@ test("fond vectoriel : nos couches sous les étiquettes, noms en français", () 
   const fallback = composeStyle(catalog, null, "2026-12-18");
   assert.equal(fallback.layers.at(-1).id, "countries-label");
 });
+
+test("indicateurs par catégories : religion majoritaire, ancien colonisateur", () => {
+  const religion = catalog.indicators.find((i) => i.id === "religion_major");
+  const cats = categoriesOf(religion, catalog);
+  assert.deepEqual(religion.of, Object.keys(cats));
+  const scale = buildCategoryScale({ FRA: { v: "christians", y: 2020, p: 46.5 }, IDN: { v: "muslims", y: 2020 }, XXX: { v: "inconnue" } }, cats);
+  assert.equal(scale.kind, "category");
+  assert.deepEqual(scale.classes, { FRA: 0, IDN: 1 });
+  assert.deepEqual(scale.categories.map((c) => c.label), ["Chrétiens", "Musulmans"]);
+  assert.equal(scale.colors.length, Object.keys(cats).length);
+  assert.equal(valueText({ v: "christians", p: 46.5 }, religion, catalog), "Chrétiens · 46,5 %");
+  const colonizer = catalog.indicators.find((i) => i.id === "colonizer");
+  assert.equal(categoriesOf(colonizer, catalog).france.label, "France");
+  assert.equal(valueText({ v: "france" }, colonizer, catalog), "France");
+  const ethnic = catalog.indicators.find((i) => i.id === "ethnic_majority");
+  assert.equal(valueText({ v: 77.7, n: "Russes" }, ethnic, catalog), "Russes · 77,7 %");
+  // une catégorie n'a pas de rang
+  const rows = countryProfile("DZA", [colonizer], { colonizer: { DZA: { v: "france", y: null } } }, catalog)[0].rows;
+  assert.equal(rows[0].rank, null);
+});
+
+test("fiche pays : peuples, religions en détail, colonisation (texte échappé)", () => {
+  const html = profileHtml({
+    ethnies: { items: [{ n: "Haoussas", p: "30", v: 30 }, { n: "<b>x</b>" }], year: 2018 },
+    religions: { items: [{ n: "musulmans", p: "95-98", d: "chiites 61-64%" }] },
+    colonisation: [{ e: "france", de: 1836, a: 1962 }],
+  }, catalog);
+  assert.match(html, /Peuples \(2018\)/);
+  assert.match(html, /Haoussas<b> 30 %<\/b>/);
+  assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.match(html, /title="chiites 61-64%"/);
+  assert.match(html, /France<b> 1836–1962<\/b>/);
+  assert.equal(profileHtml(null, catalog), "");
+});
+

@@ -56,3 +56,32 @@ export function fillColorExpression(colors, noDataColor) {
   colors.forEach((c, i) => expr.push(i, c));
   return expr;
 }
+
+/**
+ * Catégories d'un indicateur : écrites dans l'indicateur, ou nom d'une liste du catalogue
+ * (« colonial » → les puissances coloniales de catalog.profiles.colonial.empires).
+ */
+export function categoriesOf(indicator, catalog) {
+  const cats = indicator?.categories;
+  if (typeof cats === "string") return catalog?.profiles?.[cats]?.empires ?? {};
+  return cats ?? {};
+}
+
+/** Carte par catégories (religion majoritaire, ancien colonisateur) : une couleur par valeur. */
+export function buildCategoryScale(valuesByIso, categories) {
+  const keys = Object.keys(categories);
+  const entries = Object.entries(valuesByIso ?? {}).filter(([, d]) => keys.includes(d?.v));
+  const classes = Object.fromEntries(entries.map(([iso, d]) => [iso, keys.indexOf(d.v)]));
+  const counts = Object.fromEntries(keys.map((k) => [k, 0]));
+  for (const [, d] of entries) counts[d.v] += 1;
+  const years = entries.map(([, d]) => d.y).filter(Number.isFinite);
+  return {
+    kind: "category",
+    classes,
+    colors: keys.map((k) => categories[k].color),
+    categories: keys.map((k) => ({ key: k, label: categories[k].label, color: categories[k].color, count: counts[k] }))
+      .filter((c) => c.count > 0),
+    count: entries.length,
+    years: years.length ? [Math.min(...years), Math.max(...years)] : null,
+  };
+}

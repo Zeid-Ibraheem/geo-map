@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from geomap import profiles as prof  # noqa: E402
 from geomap import transform as tf  # noqa: E402
 from geomap.fetch import fetch  # noqa: E402
 from geomap.indicators import load_indicator  # noqa: E402
@@ -57,12 +58,13 @@ def load_countries(spec: dict, get_path) -> list[dict]:
     return tf.transform_features(features, precision=spec.get("precision"))
 
 
-def build_stats(indicators: list[dict], get_json, get_text, previous: dict) -> tuple[dict, list[str]]:
+def build_stats(indicators: list[dict], get_json, get_text, previous: dict, profiles: dict | None = None) -> tuple[dict, list[str]]:
     """Un indicateur en échec garde sa version précédente au lieu de disparaître."""
     out, errors = {}, []
     for spec in indicators:
         try:
-            values = load_indicator(spec, get_json=get_json, get_text=get_text, repo_root=REPO)
+            values = load_indicator(spec, get_json=get_json, get_text=get_text, repo_root=REPO,
+                                    profiles=profiles, computed=out)
             if not values:
                 raise ValueError("aucune valeur reçue")
             out[spec["id"]] = values
@@ -105,7 +107,7 @@ def main() -> int:
     parser.add_argument("--manual-dir", type=Path, default=REPO / "manual-data",
                         help="dossier des fichiers téléchargés à la main (défaut : manual-data/)")
     parser.add_argument("--only", nargs="+", metavar="ID",
-                        help="ne construire que ces couches (ou 'countries', 'history', 'stats', 'vendor')")
+                        help="ne construire que ces couches (ou 'countries', 'history', 'profiles', 'stats', 'vendor')")
     parser.add_argument("--refresh", action="store_true", help="ignorer le cache et retélécharger")
     parser.add_argument("--offline", action="store_true", help="n'utiliser que le cache, aucun accès réseau")
     parser.add_argument("--tolerant", action="store_true", help="terminer sans erreur même si des sources échouent")
@@ -192,6 +194,22 @@ def main() -> int:
             manifest["history"] = {"years": done}
     write_json(manifest_path, manifest)
 
+    profiles_spec = catalog.get("profiles")
+    profiles_data: dict = read_json(DATA / "profiles.json", {})
+    if profiles_spec and selected("profiles"):
+        def build_profiles() -> int:
+            nonlocal profiles_data
+            words = read_json(REPO / profiles_spec["translations"], {})
+            fb, col = profiles_spec["factbook"], profiles_spec["colonial"]
+            parts = [
+                prof.factbook_profiles(get_path(fb["url"]).read_bytes(), read_json(REPO / fb["codes"], {})["codes"], words),
+                prof.colonial_profiles((REPO / col["path"]).read_text(encoding="utf-8"),
+                                       read_json(REPO / col["names"], {})["names"], col["empires"]),
+            ]
+            profiles_data = prof.merge(*parts)
+            return write_json(DATA / "profiles.json", profiles_data)
+        step("fiches pays (peuples, religions, colonisation)", build_profiles)
+
     alliances = catalog["map"].get("alliances_file")
     if alliances and selected("countries"):  # la fiche pays affiche les alliances de chaque pays
         step("alliances", lambda: write_json(DATA / "alliances.json", read_json(REPO / alliances, {})))
@@ -199,7 +217,7 @@ def main() -> int:
     if selected("stats"):
         stats_path = DATA / "stats.json"
         previous = read_json(stats_path, {"indicators": {}})["indicators"]
-        indicators, stat_errors = build_stats(catalog["indicators"], get_json, get_text, previous)
+        indicators, stat_errors = build_stats(catalog["indicators"], get_json, get_text, previous, profiles_data)
         errors += stat_errors
         write_json(stats_path, {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

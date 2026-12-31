@@ -90,7 +90,10 @@ def parse_table(text: str, spec: dict, names: dict[str, str] | None = None) -> V
     share_of {"column", "value"} : la ligne « monde » → on calcule la part du pays en %.
     Pour chaque pays, on garde la dernière année qui a un chiffre (et un total mondial).
     """
-    rows = [r for r in csv.DictReader(io.StringIO(text)) if _matches(r, spec.get("where", {}))]
+    reader = csv.DictReader(io.StringIO(text))
+    if isinstance(spec["value"], int):  # numéro de colonne : quand son nom change selon la série (OWID)
+        spec = {**spec, "value": reader.fieldnames[spec["value"]]}
+    rows = [r for r in reader if _matches(r, spec.get("where", {}))]
     share = spec.get("share_of")
     world: dict[int, float] = {}
     by_country: dict[str, dict[int, float]] = {}
@@ -122,10 +125,37 @@ def parse_table(text: str, spec: dict, names: dict[str, str] | None = None) -> V
     return out
 
 
+def largest_of(computed: dict[str, Values], ids: list[str]) -> Values:
+    """Pour chaque pays, l'indicateur de la liste qui a la plus grande valeur (ex. religion majoritaire)."""
+    out: Values = {}
+    for ind in ids:
+        for iso, d in computed.get(ind, {}).items():
+            if iso not in out or d["v"] > out[iso]["share"]:
+                out[iso] = {"v": ind, "y": d["y"], "share": d["v"]}
+    if not out:
+        raise ValueError(f"aucun des indicateurs {ids} n'est disponible")
+    return {iso: {"v": d["v"], "y": d["y"], "p": round(d["share"], 1)} for iso, d in out.items()}
+
+
+def from_profiles(profiles: dict, field: str) -> Values:
+    """Valeur tirée des fiches pays (profiles.json) : nombre, catégorie, ou {"n", "v", "y"}."""
+    out: Values = {}
+    for iso, entry in profiles.items():
+        value = entry.get(field)
+        if isinstance(value, dict):
+            out[iso] = {"v": value["v"], "y": value.get("y"), **({"n": value["n"]} if "n" in value else {})}
+        elif value is not None:
+            out[iso] = {"v": value, "y": None}
+    if not out:
+        raise ValueError(f"aucune fiche pays n'a « {field} » (construire d'abord 'profiles')")
+    return out
+
+
 def load_indicator(spec: dict, *, get_json: Callable[[str], object], repo_root: Path,
-                   today: date | None = None, get_text: Callable[..., str] | None = None) -> Values:
+                   today: date | None = None, get_text: Callable[..., str] | None = None,
+                   profiles: dict | None = None, computed: dict | None = None) -> Values:
     """`get_json(url)` et `get_text(url, max_age_days)` sont injectés : ils gèrent le cache
-    et le réseau, ce module n'en sait rien."""
+    et le réseau, ce module n'en sait rien. `computed` : indicateurs déjà calculés (pour « largest »)."""
     provider = spec["provider"]
     if provider == "worldbank":
         return parse_worldbank(get_json(worldbank_url(spec["code"])))
@@ -138,6 +168,10 @@ def load_indicator(spec: dict, *, get_json: Callable[[str], object], repo_root: 
         if "names" in spec:
             names = json.loads((repo_root / spec["names"]).read_text(encoding="utf-8"))["names"]
         return parse_table(get_text(spec["url"], spec.get("max_age_days")), spec, names)
+    if provider == "largest":
+        return largest_of(computed or {}, spec["of"])
+    if provider == "profile":
+        return from_profiles(profiles or {}, spec["field"])
     if provider == "file":
         data = json.loads((repo_root / spec["path"]).read_text(encoding="utf-8"))
         return parse_file(data, spec["field"])

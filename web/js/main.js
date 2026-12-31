@@ -1,6 +1,6 @@
 // Point d'entrée : charge le catalogue, crée la carte et relie tous les morceaux de la page.
 
-import { buildScale, fillColorExpression } from "./choropleth.js";
+import { buildCategoryScale, buildScale, categoriesOf, fillColorExpression } from "./choropleth.js";
 import { renderCountry } from "./country.js";
 import { escapeHtml, formatValue } from "./format.js";
 import { iconImageData, parseIconId } from "./icons.js";
@@ -311,7 +311,9 @@ async function start() {
     activeClasses = {};
     const indicator = catalog.indicators.find((i) => i.id === id && stats[i.id]) ?? null;
     state.indicator = indicator?.id ?? null;
-    activeScale = indicator ? buildScale(stats[indicator.id], catalog.map.palette) : null;
+    activeScale = !indicator ? null
+      : indicator.format === "category" ? buildCategoryScale(stats[indicator.id], categoriesOf(indicator, catalog))
+        : buildScale(stats[indicator.id], catalog.map.palette);
     if (activeScale) {
       activeClasses = activeScale.classes;
       for (const [iso, cls] of Object.entries(activeClasses)) map.setFeatureState({ source: "countries", id: iso }, { cls });
@@ -327,9 +329,20 @@ async function start() {
 
   // ---------- fiche pays ----------
   const countryBox = $("#country");
+  let profiles = null; // data/profiles.json, chargé à la première fiche ouverte
+  async function loadProfiles() {
+    if (profiles || !catalog.profiles) return;
+    try {
+      profiles = await fetchJson("data/profiles.json");
+    } catch {
+      profiles = {};
+    }
+    if (state.country) renderCountry(countryBox, state.country, catalog.indicators, stats, alliances, state.indicator, profiles[state.country.iso3], catalog);
+  }
   function openCountry(props) {
     state.country = props;
-    renderCountry(countryBox, props, catalog.indicators, stats, alliances, state.indicator);
+    renderCountry(countryBox, props, catalog.indicators, stats, alliances, state.indicator, profiles?.[props.iso3], catalog);
+    loadProfiles();
     map.setFilter(LAYER.highlight, ["==", ["get", "iso3"], props.iso3 ?? ""]);
     document.body.classList.add("has-country");
   }
